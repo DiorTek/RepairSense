@@ -20,3 +20,5 @@ A campus maintenance ticketing system designed to simplify reporting and trackin
 ## Project Status
 
 Proposed / Under Development
+
+<!-- Branch protection test -->
