@@ -1,4 +1,11 @@
 
+#root {
+  width: 100%;
+  min-height: 100vh;
+  margin: 0;
+  padding: 0;
+}
+
 main {
   min-height: calc(100vh - 76px);
   display: flex;
