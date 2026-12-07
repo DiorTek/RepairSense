@@ -1,4 +1,3 @@
-
 import "./navbar.css";
 
 type NavbarProps = {
