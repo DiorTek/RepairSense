@@ -1,4 +1,4 @@
-import { STEPS } from "../../constants/Landing";
+import { STEPS } from "../../constants/landing";
 
 function HowItWorks() {
   return (

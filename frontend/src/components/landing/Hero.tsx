@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { PREVIEW_TICKETS } from "../../constants/Landing";
+import { PREVIEW_TICKETS } from "../../constants/landing";
 
 function Hero() {
   return (

@@ -1,5 +1,5 @@
 import { LuMail } from "react-icons/lu";
-import { CONTACT_EMAIL } from "../../constants/Landing";
+import { CONTACT_EMAIL } from "../../constants/landing";
 
 function Contact() {
   const mailto = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(

@@ -1,4 +1,4 @@
-import { FEATURES } from "../../constants/Landing";
+import { FEATURES } from "../../constants/landing";
 
 function About() {
   return (

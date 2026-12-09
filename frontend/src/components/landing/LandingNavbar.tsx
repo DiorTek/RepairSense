@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import logo from "../../assets/RepairSenseLogo_RemovedBackground.png";
-import { NAV_LINKS } from "../../constants/Landing";
+import { NAV_LINKS } from "../../constants/landing";
 
 function LandingNavbar() {
   return (
