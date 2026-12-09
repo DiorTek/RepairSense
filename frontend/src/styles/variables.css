@@ -1,0 +1,37 @@
+:root {
+  /* Dashboard */
+  --bg: #edf3f8;
+  --card: #ececee;
+  --sidebar: #c4e6f8;
+  --button: #005a9c;
+  --button-hover: #123458;
+  --text: #25282d;
+  --muted: #6b7280;
+  --line: #d1d5db;
+  --chip: #e5e7eb;
+
+  /* priority chips */
+  --priority-low-bg: #dcfce7;
+  --priority-low-text: #166534;
+  --priority-medium-bg: #e0e7ff;
+  --priority-medium-text: #3730a3;
+  --priority-high-bg: #fee2e2;
+  --priority-high-text: #991b1b;
+
+  /* status pills */
+  --status-pending-bg: #fef3c7;
+  --status-pending-text: #92400e;
+  --status-resolved-bg: #dcfce7;
+  --status-resolved-text: #166534;
+
+  /* Landing page palette */
+  --ocean: #0b3d91;
+  --blue: #1e6fd9;
+  --sky: #5db7f0;
+  --mist: #eef4fb;
+  --sand: #c8a27a;
+  --sand-soft: #eadfcf;
+  --brown: #7a5c3e;
+  --brown-dark: #4a3523;
+  --ink: #12263f;
+}
