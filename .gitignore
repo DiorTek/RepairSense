@@ -23,8 +23,11 @@ dist-ssr
 *.sln
 *.sw?
 
-
 # Environment variables and secrets
 .env
 .env.*
 !.env.example
+
+# User uploads (keep the folder, ignore the files)
+backend/uploads/*
+!backend/uploads/.gitkeep
