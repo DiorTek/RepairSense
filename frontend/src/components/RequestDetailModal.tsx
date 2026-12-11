@@ -14,7 +14,7 @@ import "./RequestDetailModal.css";
 type RequestDetailModalProps = {
   request: RepairRequest;
   onClose: () => void;
-  onDelete: (id: string) => void;
+  onDelete?: (id: string) => void;
 };
 
 function RequestDetailModal({
@@ -111,14 +111,14 @@ function RequestDetailModal({
               {STATUS_LABELS[request.status]}
             </span>
 
-            <button
+            {onDelete && <button
               type="button"
               className="btn-danger"
               onClick={() => onDelete(request.id)}
             >
               <LuTrash2 aria-hidden="true" />
               Delete
-            </button>
+            </button>}
           </div>
         </div>
       </section>
