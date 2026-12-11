@@ -3,7 +3,7 @@ export type RequestStatus = "pending" | "progress" | "resolved";
 export type Priority = "Low" | "Medium" | "High";
 
 // "history" is a sidebar view, not a real ticket status
-export type NavFilter = "all" | RequestStatus | "history";
+export type NavFilter = "all" | "ticket-progress" | "history";
 
 export type RepairRequest = {
   id: string;
