@@ -24,12 +24,6 @@ type NewRequestModalProps = {
 
 type FormState = Omit<NewRequestInput, "photo">;
 
-const PRIORITIES = [
-  { id: "1", name: "Low" },
-  { id: "2", name: "Medium" },
-  { id: "3", name: "High" },
-];
-
 const emptyForm: FormState = {
   title: "",
   fullName: "",
@@ -50,7 +44,6 @@ function NewRequestModal({
   const [categories, setCategories] = useState<Category[]>([]);
   const [photo, setPhoto] = useState<File | null>(null);
   const [preview, setPreview] = useState("");
-
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -123,6 +116,8 @@ function NewRequestModal({
     };
   }, [photo]);
 
+
+
   function handleChange(
     e: ChangeEvent<
       HTMLInputElement |
@@ -138,35 +133,32 @@ function NewRequestModal({
     }));
   }
 
-  function handlePhotoChange(
-    e: ChangeEvent<HTMLInputElement>
-  ) {
-    const file = e.target.files?.[0];
+function handlePhotoChange(e: ChangeEvent<HTMLInputElement>) {
+  const file = e.target.files?.[0] ?? null;
 
-    if (!file) {
-      setPhoto(null);
-      return;
-    }
-
-    if (
-      !["image/jpeg", "image/png", "image/webp"].includes(file.type)
-    ) {
-      setError("Please select a JPG, PNG or WEBP image.");
-      setPhoto(null);
-      e.target.value = "";
-      return;
-    }
-
-    if (file.size > 5 * 1024 * 1024) {
-      setError("Photo must not exceed 5 MB.");
-      setPhoto(null);
-      e.target.value = "";
-      return;
-    }
-
-    setError("");
-    setPhoto(file);
+  if (!file) {
+    setPhoto(null);
+    return;
   }
+
+  if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+    setError("Please select a JPG, PNG or WEBP image.");
+    setPhoto(null);
+    e.target.value = "";
+    return;
+  }
+
+  if (file.size > 5 * 1024 * 1024) {
+    setError("Photo must not exceed 5 MB.");
+    setPhoto(null);
+    e.target.value = "";
+    return;
+  }
+
+  setError("");
+  setPhoto(file);
+}
+
 
   async function handleSubmit(
     e: FormEvent<HTMLFormElement>
@@ -379,21 +371,15 @@ function NewRequestModal({
 
           <label className="field">
             <span>Priority</span>
-
             <select
               name="priority_id"
               value={form.priority_id}
               onChange={handleChange}
               required
             >
-              {PRIORITIES.map((priority) => (
-                <option
-                  key={priority.id}
-                  value={priority.id}
-                >
-                  {priority.name}
-                </option>
-              ))}
+              <option value="1">Low</option>
+              <option value="2">Medium</option>
+              <option value="3">High</option>
             </select>
           </label>
         </div>

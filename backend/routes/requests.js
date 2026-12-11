@@ -21,12 +21,17 @@ const SELECT_REQUEST = `
         t.priority_id,
         t.category_id,
         t.user_id,
+        u.full_name,
+        u.role,
+        u.department,
         c.category_name AS category,
         p.photo_name AS photo,
         t.created_at
     FROM ticket AS t
     JOIN category AS c
         ON c.category_id = t.category_id
+    JOIN user AS u
+        ON u.user_id = t.user_id
     LEFT JOIN photo AS p
         ON p.photo_id = t.photo_id
 `;
