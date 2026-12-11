@@ -47,6 +47,7 @@ function Dashboard() {
   const [saving, setSaving] = useState(false);
 
   // Load tickets from MySQL through the backend API
+
   useEffect(() => {
     async function loadRequests() {
       try {
@@ -69,7 +70,7 @@ function Dashboard() {
 
     loadRequests();
   }, []);
-
+  
   const selectedRequest =
     requests.find((r) => r.id === selectedId) ?? null;
 
@@ -99,33 +100,36 @@ function Dashboard() {
   });
 
   // Save a new request to MySQL
-  async function handleAddRequest(input: NewRequestInput) {
-    if (saving) return;
 
-    try {
-      setSaving(true);
-      setError("");
+async function handleAddRequest(input: NewRequestInput) {
+  if (saving) return;
 
-      const newRequest = await createRequest(
-        input,
-        CURRENT_USER_ID
-      );
+  try {
+    setSaving(true);
+    setError("");
 
-      setRequests((prev) => [newRequest, ...prev]);
+    const newRequest = await createRequest(
+      input,
+      CURRENT_USER_ID
+    );
 
-      setIsModalOpen(false);
-    } catch (err) {
-      const message =
-        err instanceof Error
-          ? err.message
-          : "Could not create request.";
+    setRequests((prev) => [newRequest, ...prev]);
 
-      setError(message);
-      window.alert(message);
-    } finally {
-      setSaving(false);
-    }
+    setIsModalOpen(false);
+  } catch (err) {
+    const message =
+      err instanceof Error
+        ? err.message
+        : "Could not create request.";
+
+    setError(message);
+
+    throw new Error(message);
+  } finally {
+    setSaving(false);
   }
+}
+
 
   // Delete a request from MySQL
   async function handleDelete(id: string) {
