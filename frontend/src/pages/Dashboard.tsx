@@ -14,6 +14,7 @@ import RequestDetailModal from "../components/RequestDetailModal";
 import SearchBar from "../components/Searchbar";
 import Sidebar from "../components/Sidebar";
 import StatCard from "../components/StatCard";
+import TicketHistory from "../components/TicketHistory";
 import { useLocalStorage } from "../hooks/useLocalStorage";
 import type {
   NavFilter,
@@ -56,14 +57,14 @@ function Dashboard() {
   const visibleRequests = requests.filter((r) => {
     const matchesFilter =
       filter === "all" ||
-      (filter === "history"
-        ? r.status === "resolved"
-        : r.status === filter);
-
+      filter === "ticket-progress" ||
+      filter === "history";
+  
     const text = `${r.title} ${r.location}`.toLowerCase();
-
+  
     return matchesFilter && text.includes(query.trim().toLowerCase());
   });
+
 
   // Add a new maintenance request.
   function handleAddRequest(input: NewRequestInput) {
@@ -171,25 +172,44 @@ function Dashboard() {
         </section>
 
         <SearchBar value={query} onChange={setQuery} />
-
-        {visibleRequests.length > 0 ? (
-          <section className="grid">
-            {visibleRequests.map((request) => (
-              <RequestCard
-                key={request.id}
-                request={request}
-                onOpen={(id) => {
-                  setSelectedId(id);
-                  setOpenInEditMode(false);
-                }}
-                onEdit={handleEditRequest}
-                onDelete={handleDelete}
-              />
-            ))}
-          </section>
-        ) : (
-          <EmptyState hasRequests={requests.length > 0} />
-        )}
+        
+      {filter === "ticket-progress" ? (
+        <TicketHistory
+          key="progress"
+          progress
+          requests={visibleRequests}
+          onOpen={(id) => {
+            setSelectedId(id);
+            setOpenInEditMode(false);
+          }}
+        />
+      ) : filter === "history" ? (
+        <TicketHistory
+          key="history"
+          requests={visibleRequests}
+          onOpen={(id) => {
+            setSelectedId(id);
+            setOpenInEditMode(false);
+          }}
+        />
+      ) : visibleRequests.length > 0 ? (
+        <section className="grid">
+          {visibleRequests.map((request) => (
+            <RequestCard
+              key={request.id}
+              request={request}
+              onOpen={(id) => {
+                setSelectedId(id);
+                setOpenInEditMode(false);
+              }}
+              onEdit={handleEditRequest}
+              onDelete={handleDelete}
+            />
+          ))}
+        </section>
+      ) : (
+  <EmptyState hasRequests={requests.length > 0} />
+)}
       </main>
 
       {/* New Request Modal */}
