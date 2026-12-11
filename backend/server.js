@@ -6,11 +6,11 @@ const cors = require("cors");
 const path = require("path");
 const pool = require("./db");
 
-const categoriesRouter = require("./routes/categories");
 const requestsRouter = require("./routes/requests");
-const upload = require("./routes/upload");
+const categoriesRouter = require("./routes/categories");
 
 const app = express();
+
 const PORT = process.env.PORT || 3001;
 
 app.use(cors({
@@ -18,18 +18,17 @@ app.use(cors({
 }));
 
 app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
 
 app.use(
     "/uploads",
     express.static(path.join(__dirname, "uploads"))
 );
 
-// API health check
 app.get("/", (req, res) => {
     res.send("RepairSense API is running");
 });
 
-// Database health check
 app.get("/api/health/db", async (req, res) => {
     try {
         await pool.query("SELECT 1");
@@ -39,7 +38,7 @@ app.get("/api/health/db", async (req, res) => {
             message: "MySQL database connected"
         });
     } catch (error) {
-        console.error("Database error:", error.message);
+        console.error("Database Error:", error);
 
         res.status(500).json({
             status: "error",
@@ -48,32 +47,19 @@ app.get("/api/health/db", async (req, res) => {
     }
 });
 
-// API routes
-app.use("/api/categories", categoriesRouter);
 app.use("/api/requests", requestsRouter);
+app.use("/api/categories", categoriesRouter);
 
-// Photo upload
-app.post("/api/upload", upload.single("photo"), (req, res) => {
-    if (!req.file) {
-        return res.status(400).json({
-            error: "No photo uploaded"
-        });
-    }
-
-    res.status(201).json({
-        photo: `/uploads/${req.file.filename}`
-    });
-});
-
-// Error handler
-app.use((error, req, res, next) => {
-    console.error(error.message);
+app.use((err, req, res, next) => {
+    console.error("Server Error:", err);
 
     res.status(400).json({
-        error: error.message
+        error: err.message || "Request failed"
     });
 });
 
 app.listen(PORT, () => {
-    console.log(`RepairSense API running at http://localhost:${PORT}`);
+    console.log(
+        `RepairSense API running at http://localhost:${PORT}`
+    );
 });
