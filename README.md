@@ -17,7 +17,7 @@ RepairSense aims to replace conventional maintenance reporting methods with a st
 - Ticket History — Maintains a record of previously submitted maintenance requests.
 - Admin Dashboard — Provides administrators with a centralized interface for monitoring and managing maintenance tickets.
 
-## Technology Stack
+## Tech Stack
 
 | Technology | Classification | Description |
 | --- | --- | --- |
