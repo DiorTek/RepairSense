@@ -51,6 +51,13 @@ export default function Admin() {
 
   const [detailId, setDetailId] = useState<string | null>(null);
   const [editingUser, setEditingUser] = useState<AdminUser | null>(null);
+  
+  const [pendingStatusChange, setPendingStatusChange] = useState<{
+  request: RepairRequest;
+  status: RequestStatus;
+} | null>(null);
+
+const [statusRemarks, setStatusRemarks] = useState("");
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -74,24 +81,44 @@ export default function Admin() {
     loadAll();
   }, []);
 
-  async function handleStatusChange(r: RepairRequest, status: RequestStatus) {
-    if (status === r.status) return;
+  function handleStatusChange(r: RepairRequest, status: RequestStatus) {
+  if (status === r.status) return;
 
-    const remarks = window.prompt(
-      `Change "${r.title}" to ${STATUS_LABELS[status]}.\nRemarks (optional):`,
-      "",
+  setStatusRemarks("");
+  setPendingStatusChange({
+    request: r,
+    status,
+  });
+}
+
+async function confirmStatusChange() {
+  if (!pendingStatusChange) return;
+
+  const { request, status } = pendingStatusChange;
+
+  try {
+    setError("");
+
+    const updated = await updateRequestStatus(
+      request.id,
+      status,
+      statusRemarks
     );
-    if (remarks === null) return; // cancelled
 
-    try {
-      setError("");
-      const updated = await updateRequestStatus(r.id, status, remarks);
-      setRequests((prev) => prev.map((x) => (x.id === r.id ? updated : x)));
-      setHistory(await getHistory());
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not update status.");
-    }
+    setRequests((prev) =>
+      prev.map((x) => (x.id === request.id ? updated : x))
+    );
+
+    setHistory(await getHistory());
+
+    setPendingStatusChange(null);
+    setStatusRemarks("");
+  } catch (err) {
+    setError(
+      err instanceof Error ? err.message : "Could not update status."
+    );
   }
+}
 
   async function handleDeleteRequest(id: string) {
     const r = requests.find((x) => x.id === id);
@@ -309,6 +336,7 @@ const displayedRequests =
                       <td>{r.priority}</td>
                       <td>
                         <select
+                          className="admin-status-select"
                           aria-label={`Status for ${r.title}`}
                           value={r.status}
                           onChange={(e) => handleStatusChange(r, e.target.value as RequestStatus)}
@@ -496,6 +524,68 @@ const displayedRequests =
           </form>
         </div>
       )}
+
+{/* CHANGE STATUS MODAL */}
+{pendingStatusChange && (
+  <div className="admin-status-overlay">
+    <form
+      className="admin-status-modal"
+      onSubmit={(e) => {
+        e.preventDefault();
+        confirmStatusChange();
+      }}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="status-modal-title"
+    >
+      <h2 id="status-modal-title">Change Request Status</h2>
+
+      <p>You are changing the status of:</p>
+
+      <strong>{pendingStatusChange.request.title}</strong>
+
+      <div className="admin-status-info">
+        <span>New Status</span>
+        <strong>
+          {STATUS_LABELS[pendingStatusChange.status]}
+        </strong>
+      </div>
+
+      <label htmlFor="status-remarks">
+        Remarks <span>(Optional)</span>
+      </label>
+
+      <textarea
+        id="status-remarks"
+        value={statusRemarks}
+        onChange={(e) => setStatusRemarks(e.target.value)}
+        placeholder="Add a short explanation of the status change..."
+        rows={4}
+      />
+
+      <div className="admin-status-actions">
+        <button
+          type="button"
+          className="admin-status-cancel"
+          onClick={() => {
+            setPendingStatusChange(null);
+            setStatusRemarks("");
+          }}
+        >
+          Cancel
+        </button>
+
+        <button
+          type="submit"
+          className="admin-status-confirm"
+        >
+          Confirm Change
+        </button>
+      </div>
+    </form>
+  </div>
+)}
+	
     </div>
   );
 }
