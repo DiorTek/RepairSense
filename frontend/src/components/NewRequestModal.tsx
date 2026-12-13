@@ -1,3 +1,5 @@
+import AiSuggestion from "./AiSuggestion";
+import { categoryName } from "../ai/categories";
 
 import { useEffect, useState } from "react";
 import type { ChangeEvent, FormEvent } from "react";
@@ -50,14 +52,7 @@ function NewRequestModal({
 
         if (!active) return;
 
-        setCategories(data);
-
-        if (data.length > 0) {
-          setForm((prev) => ({
-            ...prev,
-            category_id: String(data[0].category_id),
-          }));
-        }
+        setCategories(data.filter(c => categoryName(c.category_name)));
       } catch (err) {
         if (active) {
           setError(
@@ -273,11 +268,20 @@ function handlePhotoChange(e: ChangeEvent<HTMLInputElement>) {
           />
         </label>
 
-        {preview && (
-          <img
-            className="photo-preview"
-            src={preview}
-            alt="Photo preview"
+        {preview && photo && (
+          <AiSuggestion key={preview} preview={preview} categories={categories}
+            selected={form.category_id}
+            onUse={(id, template) => setForm(prev => {
+              const subject = template === "Others" ? "maintenance" : template;
+              return {
+                ...prev, category_id: id,
+                ...(template && {
+                  title: prev.title.trim() ? prev.title : subject + " request",
+                  description: prev.description.trim() ? prev.description :
+                    "Please inspect the attached photo for a possible " + subject + " issue.",
+                }),
+              };
+            })}
           />
         )}
 
@@ -301,14 +305,14 @@ function handlePhotoChange(e: ChangeEvent<HTMLInputElement>) {
                   No categories available
                 </option>
               ) : (
-                categories.map((category) => (
+                <><option value="">Choose a category</option>{categories.map((category) => (
                   <option
                     key={category.category_id}
                     value={String(category.category_id)}
                   >
-                    {category.category_name}
+                    {categoryName(category.category_name)}
                   </option>
-                ))
+                ))}</>
               )}
             </select>
           </label>
@@ -356,3 +360,4 @@ function handlePhotoChange(e: ChangeEvent<HTMLInputElement>) {
 }
 
 export default NewRequestModal;
+
