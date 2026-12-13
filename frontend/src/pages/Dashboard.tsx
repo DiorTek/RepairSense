@@ -6,6 +6,7 @@ import {
   LuLayoutGrid,
   LuLoader,
   LuPlus,
+  LuTrash2
 } from "react-icons/lu";
 
 import EmptyState from "../components/EmptyState";
@@ -44,6 +45,7 @@ function Dashboard() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [openInEditMode, setOpenInEditMode] = useState(false);
+  const [deleteId, setDeleteId] = useState<string | null>(null);
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -117,20 +119,24 @@ function Dashboard() {
   }
 
   async function handleDelete(id: string) {
-    if (!window.confirm("Delete this request?")) return;
+  try {
+    setError("");
+    await deleteRequest(id);
 
-    try {
-      setError("");
-      await deleteRequest(id);
-      setRequests((prev) => prev.filter((r) => r.id !== id));
-      setSelectedId((current) => (current === id ? null : current));
-      setOpenInEditMode(false);
-    } catch (err) {
-      const message = err instanceof Error ? err.message : "Could not delete request.";
-      setError(message);
-      window.alert(message);
-    }
+    setRequests((prev) => prev.filter((r) => r.id !== id));
+    setSelectedId((current) => (current === id ? null : current));
+    setOpenInEditMode(false);
+    setDeleteId(null);
+
+  } catch (err) {
+    const message = err instanceof Error
+      ? err.message
+      : "Could not delete request.";
+
+    setError(message);
+    window.alert(message);
   }
+}
 
   function handleEditRequest(id: string) {
     setSelectedId(id);
@@ -203,7 +209,7 @@ function Dashboard() {
                 request={request}
                 onOpen={handleOpen}
                 onEdit={handleEditRequest}
-                onDelete={handleDelete}
+                onDelete={(id) => setDeleteId(id)}
               />
             ))}
           </section>
@@ -221,7 +227,7 @@ function Dashboard() {
         />
       )}
 
-      {selectedRequest && (
+            {selectedRequest && (
         <RequestDetailModal
           key={selectedRequest.id}
           request={selectedRequest}
@@ -230,6 +236,43 @@ function Dashboard() {
           onDelete={handleDelete}
           onUpdate={handleUpdateRequest}
         />
+      )}
+
+      {deleteId !== null && (
+        <div className="request-popup-overlay">
+          <div className="request-popup-box">
+
+            <div className="popup-icon popup-delete">
+              <LuTrash2 />
+            </div>
+
+            <h3>Delete Request?</h3>
+
+            <p>
+              Are you sure you want to delete this request?
+              This action cannot be undone.
+            </p>
+
+            <div className="popup-actions">
+              <button
+                type="button"
+                className="btn-cancel"
+                onClick={() => setDeleteId(null)}
+              >
+                Cancel
+              </button>
+
+              <button
+                type="button"
+                className="popup-btn-delete"
+                onClick={() => handleDelete(deleteId)}
+              >
+                Delete
+              </button>
+            </div>
+
+          </div>
+        </div>
       )}
     </div>
   );
