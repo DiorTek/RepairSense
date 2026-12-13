@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
+import AccountSettings from "../components/AccountSettings";
 import logo from "../assets/RepairSenseLogo_RemovedBackground.png";
 import RequestDetailModal from "../components/RequestDetailModal";
 import { DEPARTMENTS, STATUSES, STATUS_LABELS } from "../constants/requestOptions";
@@ -9,7 +10,6 @@ import {
   getHistory,
   getRequests,
   getUsers,
-  logoutUser,
   updateRequest,
   updateRequestStatus,
   updateUser,
@@ -39,7 +39,6 @@ type Section = (typeof sections)[number];
 const USER_ROLES = ["Student", "Faculty", "admin"];
 
 export default function Admin() {
-  const navigate = useNavigate();
 
   const [section, setSection] = useState<Section>("Overview");
   const [query, setQuery] = useState("");
@@ -51,6 +50,13 @@ export default function Admin() {
 
   const [detailId, setDetailId] = useState<string | null>(null);
   const [editingUser, setEditingUser] = useState<AdminUser | null>(null);
+  
+  const [pendingStatusChange, setPendingStatusChange] = useState<{
+  request: RepairRequest;
+  status: RequestStatus;
+} | null>(null);
+
+const [statusRemarks, setStatusRemarks] = useState("");
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -74,28 +80,46 @@ export default function Admin() {
     loadAll();
   }, []);
 
-  async function handleStatusChange(r: RepairRequest, status: RequestStatus) {
-    if (status === r.status) return;
+  function handleStatusChange(r: RepairRequest, status: RequestStatus) {
+  if (status === r.status) return;
 
-    const remarks = window.prompt(
-      `Change "${r.title}" to ${STATUS_LABELS[status]}.\nRemarks (optional):`,
-      "",
+  setStatusRemarks("");
+  setPendingStatusChange({
+    request: r,
+    status,
+  });
+}
+
+async function confirmStatusChange() {
+  if (!pendingStatusChange) return;
+
+  const { request, status } = pendingStatusChange;
+
+  try {
+    setError("");
+
+    const updated = await updateRequestStatus(
+      request.id,
+      status,
+      statusRemarks
     );
-    if (remarks === null) return; // cancelled
 
-    try {
-      setError("");
-      const updated = await updateRequestStatus(r.id, status, remarks);
-      setRequests((prev) => prev.map((x) => (x.id === r.id ? updated : x)));
-      setHistory(await getHistory());
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not update status.");
-    }
+    setRequests((prev) =>
+      prev.map((x) => (x.id === request.id ? updated : x))
+    );
+
+    setHistory(await getHistory());
+
+    setPendingStatusChange(null);
+    setStatusRemarks("");
+  } catch (err) {
+    setError(
+      err instanceof Error ? err.message : "Could not update status."
+    );
   }
+}
 
   async function handleDeleteRequest(id: string) {
-    const r = requests.find((x) => x.id === id);
-    
     try {
       setError("");
       await deleteRequest(id);
@@ -133,7 +157,7 @@ export default function Admin() {
   }
 
   async function handleDeleteUser(u: AdminUser) {
-    if (!window.confirm(`Delete ${u.full_name}?`)) return;
+    if (!window.confirm(Delete ${u.full_name}?)) return;
 
     try {
       setError("");
@@ -142,11 +166,6 @@ export default function Admin() {
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not delete user.");
     }
-  }
-
-  async function handleLogout() {
-    await logoutUser().catch(() => {});
-    navigate("/login");
   }
 
   const count = (s: RequestStatus) => requests.filter((r) => r.status === s).length;
@@ -159,9 +178,20 @@ export default function Admin() {
         ? r.status === "resolved"
         : section !== "Ticket Progress" || statusFilter === "all" || r.status === statusFilter;
 
-    const text = `${r.title} ${r.fullName} ${r.location} ${r.id}`.toLowerCase();
+    const text = ${r.title} ${r.fullName} ${r.location} ${r.id}.toLowerCase();
     return matchesStatus && text.includes(query.toLowerCase());
   });
+
+const recentRequests = [...requests]
+  .sort(
+    (a, b) =>
+      new Date(b.createdAt).getTime() -
+      new Date(a.createdAt).getTime()
+  )
+  .slice(0, 5);
+
+const displayedRequests =
+  section === "Overview" ? recentRequests : visible;
 
   const detail = requests.find((r) => r.id === detailId) ?? null;
 
@@ -199,6 +229,7 @@ export default function Admin() {
         <Link className="admin-back" to="/dashboard">
           ← User dashboard
         </Link>
+        <AccountSettings onSaved={loadAll} />
       </aside>
 
       <main className="main">
@@ -207,9 +238,6 @@ export default function Admin() {
             <h1>{section === "Overview" ? "Admin Dashboard" : section}</h1>
             <p>Manage campus maintenance requests and administrative records.</p>
           </div>
-          <button className="btn-secondary" type="button" onClick={handleLogout}>
-            Log out
-          </button>
         </header>
 
         {error && (
@@ -225,23 +253,41 @@ export default function Admin() {
             <div className="stat"><span>Total Requests</span><strong>{requests.length}</strong></div>
             <div className="stat"><span>Pending</span><strong>{count("pending")}</strong></div>
             <div className="stat"><span>In Progress</span><strong>{count("progress")}</strong></div>
-            <div className="stat"><span>Resolved</span><strong>{count("resolved")}</strong></div>
-            <div className="stat"><span>Users</span><strong>{users.length}</strong></div>
+            <div className="stat"><span>Resolved</span><strong>{count("resolved")}</strong></div> 
           </section>
         )}
 
         {!loading && ticketView && (
           <section className="admin-panel">
-            <h2>{section === "Overview" ? "Maintenance requests" : section}</h2>
+            <div className="admin-panel-heading">
+  <h2>
+    {section === "Overview" ? "Recent Requests" : section}
+  </h2>
 
-            <input
-              className="admin-search"
-              aria-label="Search requests"
-              placeholder="Search requests…"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-            />
+  {section === "Overview" && (
+    <button
+      type="button"
+      className="admin-view-all"
+      onClick={() => {
+        setSection("All Requests");
+        setQuery("");
+        setStatusFilter("all");
+      }}
+    >
+      View All →
+    </button>
+  )}
+</div>
 
+{section !== "Overview" && (
+  <input
+    className="admin-search"
+    aria-label="Search requests"
+    placeholder="Search requests…"
+    value={query}
+    onChange={(e) => setQuery(e.target.value)}
+  />
+)}
             {section === "Ticket Progress" && (
               <label className="admin-progress-filter">
                 Status{" "}
@@ -269,7 +315,7 @@ export default function Admin() {
                   </tr>
                 </thead>
                 <tbody>
-                  {visible.map((r) => (
+                    {displayedRequests.map((r) => (
                     <tr key={r.id}>
                       <td>
                         <strong>{r.title}</strong>
@@ -279,6 +325,7 @@ export default function Admin() {
                       <td>{r.priority}</td>
                       <td>
                         <select
+                          className="admin-status-select"
                           aria-label={`Status for ${r.title}`}
                           value={r.status}
                           onChange={(e) => handleStatusChange(r, e.target.value as RequestStatus)}
@@ -311,7 +358,9 @@ export default function Admin() {
                   ))}
                 </tbody>
               </table>
-              {!visible.length && <p className="admin-empty">No matching requests.</p>}
+           {!displayedRequests.length && (
+  <p className="admin-empty">No requests yet.</p>
+)}
             </div>
           </section>
         )}
@@ -392,8 +441,8 @@ export default function Admin() {
               <div className="admin-log" key={h.history_id}>
                 <strong>
                   #{h.ticket_id} {h.title ?? "(deleted ticket)"}:{" "}
-                  {h.old_status ? `${h.old_status} → ${h.new_status}` : h.new_status}
-                  {h.remarks ? ` · ${h.remarks}` : ""}
+                  {h.old_status ? ${h.old_status} → ${h.new_status} : h.new_status}
+                  {h.remarks ?  · ${h.remarks} : ""}
                 </strong>
                 <small>
                   {h.changed_by} · {new Date(h.created_at).toLocaleString()}
@@ -461,6 +510,68 @@ export default function Admin() {
           </form>
         </div>
       )}
+
+{/* CHANGE STATUS MODAL */}
+{pendingStatusChange && (
+  <div className="admin-status-overlay">
+    <form
+      className="admin-status-modal"
+      onSubmit={(e) => {
+        e.preventDefault();
+        confirmStatusChange();
+      }}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="status-modal-title"
+    >
+      <h2 id="status-modal-title">Change Request Status</h2>
+
+      <p>You are changing the status of:</p>
+
+      <strong>{pendingStatusChange.request.title}</strong>
+
+      <div className="admin-status-info">
+        <span>New Status</span>
+        <strong>
+          {STATUS_LABELS[pendingStatusChange.status]}
+        </strong>
+      </div>
+
+      <label htmlFor="status-remarks">
+        Remarks <span>(Optional)</span>
+      </label>
+
+      <textarea
+        id="status-remarks"
+        value={statusRemarks}
+        onChange={(e) => setStatusRemarks(e.target.value)}
+        placeholder="Add a short explanation of the status change..."
+        rows={4}
+      />
+
+      <div className="admin-status-actions">
+        <button
+          type="button"
+          className="admin-status-cancel"
+          onClick={() => {
+            setPendingStatusChange(null);
+            setStatusRemarks("");
+          }}
+        >
+          Cancel
+        </button>
+
+        <button
+          type="submit"
+          className="admin-status-confirm"
+        >
+          Confirm Change
+        </button>
+      </div>
+    </form>
+  </div>
+)}
+	
     </div>
   );
 }
