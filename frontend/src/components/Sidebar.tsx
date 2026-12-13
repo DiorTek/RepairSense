@@ -1,3 +1,4 @@
+import AccountSettings from "./AccountSettings";
 import type { IconType } from "react-icons";
 import {
   LuHistory,
@@ -69,6 +70,7 @@ function Sidebar({ activeFilter, counts, onFilterChange }: SidebarProps) {
           );
         })}
       </nav>
+      <AccountSettings />
     </aside>
   );
 }
