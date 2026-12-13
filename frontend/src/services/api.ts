@@ -9,7 +9,9 @@ import type {
   User,
 } from "../types/request";
 
-const API_URL = import.meta.env.VITE_API_URL || "http://localhost:3001/api";
+// Use Vite's same-origin proxy in development so session cookies follow the page host.
+const API_URL = import.meta.env.VITE_API_URL ||
+  (import.meta.env.DEV ? "/api" : "http://localhost:3001/api");
 const SERVER_URL = API_URL.replace(/\/api\/?$/, "");
 
 export class ApiError extends Error {
