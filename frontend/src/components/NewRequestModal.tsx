@@ -3,11 +3,6 @@ import { useEffect, useState } from "react";
 import type { ChangeEvent, FormEvent } from "react";
 import { LuX } from "react-icons/lu";
 
-import {
-  DEPARTMENTS,
-  ROLES,
-} from "../constants/requestOptions";
-
 import type {
   NewRequestInput,
   Category,
@@ -26,9 +21,6 @@ type FormState = Omit<NewRequestInput, "photo">;
 
 const emptyForm: FormState = {
   title: "",
-  fullName: "",
-  role: ROLES[0],
-  department: DEPARTMENTS[0],
   location: "",
   description: "",
   category_id: "",
@@ -179,7 +171,6 @@ function handlePhotoChange(e: ChangeEvent<HTMLInputElement>) {
       await onSubmit({
         ...form,
         title: form.title.trim(),
-        fullName: form.fullName.trim(),
         location: form.location.trim(),
         description: form.description.trim(),
         photo,
@@ -245,53 +236,6 @@ function handlePhotoChange(e: ChangeEvent<HTMLInputElement>) {
             autoFocus
           />
         </label>
-
-        <label className="field">
-          <span>Full Name</span>
-
-          <input
-            type="text"
-            name="fullName"
-            value={form.fullName}
-            onChange={handleChange}
-            placeholder="Enter your full name"
-            required
-          />
-        </label>
-
-        <div className="row">
-          <label className="field">
-            <span>Role</span>
-
-            <select
-              name="role"
-              value={form.role}
-              onChange={handleChange}
-            >
-              {ROLES.map((role) => (
-                <option key={role} value={role}>
-                  {role}
-                </option>
-              ))}
-            </select>
-          </label>
-
-          <label className="field">
-            <span>Department</span>
-
-            <select
-              name="department"
-              value={form.department}
-              onChange={handleChange}
-            >
-              {DEPARTMENTS.map((dept) => (
-                <option key={dept} value={dept}>
-                  {dept}
-                </option>
-              ))}
-            </select>
-          </label>
-        </div>
 
         <label className="field">
           <span>Location</span>
