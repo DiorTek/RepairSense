@@ -164,6 +164,17 @@ export default function Admin() {
     return matchesStatus && text.includes(query.toLowerCase());
   });
 
+const recentRequests = [...requests]
+  .sort(
+    (a, b) =>
+      new Date(b.createdAt).getTime() -
+      new Date(a.createdAt).getTime()
+  )
+  .slice(0, 5);
+
+const displayedRequests =
+  section === "Overview" ? recentRequests : visible;
+
   const detail = requests.find((r) => r.id === detailId) ?? null;
 
   return (
@@ -233,16 +244,35 @@ export default function Admin() {
 
         {!loading && ticketView && (
           <section className="admin-panel">
-            <h2>{section === "Overview" ? "Maintenance requests" : section}</h2>
+            <div className="admin-panel-heading">
+  <h2>
+    {section === "Overview" ? "Recent Requests" : section}
+  </h2>
 
-            <input
-              className="admin-search"
-              aria-label="Search requests"
-              placeholder="Search requests…"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-            />
+  {section === "Overview" && (
+    <button
+      type="button"
+      className="admin-view-all"
+      onClick={() => {
+        setSection("All Requests");
+        setQuery("");
+        setStatusFilter("all");
+      }}
+    >
+      View All →
+    </button>
+  )}
+</div>
 
+{section !== "Overview" && (
+  <input
+    className="admin-search"
+    aria-label="Search requests"
+    placeholder="Search requests…"
+    value={query}
+    onChange={(e) => setQuery(e.target.value)}
+  />
+)}
             {section === "Ticket Progress" && (
               <label className="admin-progress-filter">
                 Status{" "}
@@ -270,7 +300,7 @@ export default function Admin() {
                   </tr>
                 </thead>
                 <tbody>
-                  {visible.map((r) => (
+                    {displayedRequests.map((r) => (
                     <tr key={r.id}>
                       <td>
                         <strong>{r.title}</strong>
@@ -315,7 +345,9 @@ export default function Admin() {
                   ))}
                 </tbody>
               </table>
-              {!visible.length && <p className="admin-empty">No matching requests.</p>}
+           {!displayedRequests.length && (
+  <p className="admin-empty">No requests yet.</p>
+)}
             </div>
           </section>
         )}
