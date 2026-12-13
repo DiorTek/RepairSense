@@ -237,8 +237,7 @@ const displayedRequests =
             <div className="stat"><span>Total Requests</span><strong>{requests.length}</strong></div>
             <div className="stat"><span>Pending</span><strong>{count("pending")}</strong></div>
             <div className="stat"><span>In Progress</span><strong>{count("progress")}</strong></div>
-            <div className="stat"><span>Resolved</span><strong>{count("resolved")}</strong></div>
-            <div className="stat"><span>Users</span><strong>{users.length}</strong></div>
+            <div className="stat"><span>Resolved</span><strong>{count("resolved")}</strong></div> 
           </section>
         )}
 
