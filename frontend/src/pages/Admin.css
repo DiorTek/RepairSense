@@ -1,7 +1,410 @@
-.rs-admin .main{min-width:0;width:100%}.rs-admin .sidebar{align-self:stretch}.admin-back{display:block;margin:24px 12px;color:var(--button);font-size:14px}.admin-notice{padding:12px 16px;background:var(--status-pending-bg);color:var(--status-pending-text);border-radius:8px;margin-bottom:20px;font-size:13px}.admin-panel{background:white;border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:20px}.admin-panel h2{font-size:18px;margin-bottom:16px}.admin-panel p{color:var(--muted);font-size:14px}.admin-search,.rs-admin select,.admin-editor input{border:1px solid var(--line);border-radius:7px;padding:10px;font:inherit;background:white;color:var(--text)}.admin-search{width:min(100%,380px);margin-bottom:16px}.admin-scroll{overflow-x:auto}.rs-admin table{width:100%;border-collapse:collapse;text-align:left;font-size:14px}.rs-admin th{background:var(--bg);color:var(--muted);font-size:12px}.rs-admin th,.rs-admin td{padding:13px 10px;border-bottom:1px solid var(--line)}.rs-admin td small,.admin-log small{display:block;color:var(--muted);margin-top:5px}.admin-actions{display:flex;gap:6px;flex-wrap:wrap}.admin-actions button{padding:7px 10px;border:1px solid var(--line);border-radius:6px;background:white;color:var(--button);cursor:pointer}.admin-actions .danger{color:var(--priority-high-text)}.admin-actions .btn-primary{background:var(--button);color:white}.admin-empty{text-align:center;padding:35px}.admin-log{padding:14px 0;border-bottom:1px solid var(--line)}.admin-overlay{position:fixed;inset:0;background:#12263f88;display:grid;place-items:center;z-index:100;padding:16px}.admin-editor{background:white;border-radius:14px;padding:24px;width:min(100%,520px);max-height:90vh;overflow:auto;display:grid;gap:12px}.admin-editor label{display:grid;gap:5px;font-size:13px;text-transform:capitalize}.admin-editor h2{font-size:21px}.admin-editor .admin-actions{justify-content:flex-end}.rs-admin .nav-item{cursor:pointer}
-.admin-progress-filter { display:flex; align-items:center; gap:10px; margin:12px 0; }
-.admin-progress-filter select { padding:8px; border:1px solid var(--line); border-radius:8px; background:white; }
-.admin-ticket-steps { display:flex; gap:6px; list-style:none; padding:0; margin:8px 0 0; font-size:11px; }
-.admin-ticket-steps li { padding:4px 6px; border-top:3px solid var(--line); color:var(--muted); white-space:nowrap; }
-.admin-ticket-steps li.reached { border-color:var(--button); }
-.admin-ticket-steps li[aria-current] { color:var(--button); font-weight:600; }
+
+/* main admin layout */
+.rs-admin .main {
+  min-width: 0;
+  width: 100%;
+}
+
+/* makes the sidebar stretch to the full height */
+.rs-admin .sidebar {
+  align-self: stretch;
+}
+
+/* back button / link */
+.admin-back {
+  display: block;
+  margin: 24px 12px;
+  color: var(--button);
+  font-size: 14px;
+}
+
+/* notice or warning message */
+.admin-notice {
+  padding: 12px 16px;
+  background: var(--status-pending-bg);
+  color: var(--status-pending-text);
+  border-radius: 8px;
+  margin-bottom: 20px;
+  font-size: 13px;
+}
+
+/* general admin content panel / card */
+.admin-panel {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 20px;
+}
+
+/* panel heading */
+.admin-panel h2 {
+  font-size: 18px;
+  margin-bottom: 16px;
+}
+
+/* general styling for search, select and edit user inputs */
+.admin-search,
+.rs-admin select,
+.admin-editor input {
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  padding: 10px;
+  font: inherit;
+  background: white;
+  color: var(--text);
+}
+
+/* search bar width and spacing */
+.admin-search {
+  width: min(100%, 380px);
+  margin-bottom: 16px;
+}
+
+/* allows tables to scroll horizontally on smaller screens */
+.admin-scroll {
+  overflow-x: auto;
+}
+
+/* general admin table styling */
+.rs-admin table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 14px;
+}
+
+/* table header styling */
+.rs-admin th {
+  background: var(--bg);
+  color: var(--muted);
+  font-size: 12px;
+}
+
+
+/* table header and table cell spacing */
+.rs-admin th,
+.rs-admin td {
+  padding: 13px 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+/* smaller text inside table cells and activity logs */
+.rs-admin td small,
+.admin-log small {
+  display: block;
+  color: var(--muted);
+  margin-top: 5px;
+}
+
+/* container for action buttons */
+.admin-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+/* general action button styling */
+.admin-actions button {
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: white;
+  color: var(--button);
+  cursor: pointer;
+}
+
+/* delete or danger action button */
+.admin-actions .danger {
+  color: var(--priority-high-text);
+}
+
+/* primary action button */
+.admin-actions .btn-primary {
+  background: var(--button);
+  color: white;
+}
+
+/* message displayed when there is no data */
+.admin-empty {
+  text-align: center;
+  padding: 35px;
+}
+
+/* activity log entry styling */
+.admin-log {
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+/* =========================================
+   edit user modal
+   ========================================= */
+
+/* dark background behind the edit user modal */
+.admin-overlay {
+  position: fixed;
+  inset: 0;
+  background: #12263f88;
+  display: grid;
+  place-items: center;
+  z-index: 100;
+  padding: 16px;
+}
+
+/* edit user modal box */
+.admin-editor {
+  background: white;
+  border-radius: 14px;
+  padding: 24px;
+  width: min(100%, 520px);
+  max-height: 90vh;
+  overflow: auto;
+  display: grid;
+  gap: 12px;
+}
+
+/* labels inside the edit user modal */
+.admin-editor label {
+  display: grid;
+  gap: 5px;
+  font-size: 13px;
+  text-transform: capitalize;
+}
+
+/* edit user modal heading */
+.admin-editor h2 {
+  font-size: 21px;
+}
+
+/* aligns edit user modal action buttons to the right */
+.admin-editor .admin-actions {
+  justify-content: flex-end;
+}
+
+/* changes the cursor when hovering over sidebar navigation items */
+.rs-admin .nav-item {
+  cursor: pointer;
+}
+
+/* =========================================
+   ticket progress section
+   ========================================= */
+
+/* layout for the ticket progress filter */
+.admin-progress-filter {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 12px 0;
+}
+
+/* dropdown styling in the ticket progress filter */
+.admin-progress-filter select {
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: white;
+}
+
+/* ticket progress steps container */
+.admin-ticket-steps {
+  display: flex;
+  gap: 6px;
+  list-style: none;
+  padding: 0;
+  margin: 8px 0 0;
+  font-size: 11px;
+}
+
+/* individual ticket progress step */
+.admin-ticket-steps li {
+  padding: 4px 6px;
+  border-top: 3px solid var(--line);
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+/* highlights ticket progress steps already reached */
+.admin-ticket-steps li.reached {
+  border-color: var(--button);
+}
+
+/* highlights the current ticket progress step */
+.admin-ticket-steps li[aria-current] {
+  color: var(--button);
+  font-weight: 600;
+}
+
+/* =========================================
+   recent requests heading and view all
+   ========================================= */
+
+/* aligns the recent requests heading and view all button */
+.admin-panel-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+/* removes default margin from the heading */
+.admin-panel-heading h2 {
+  margin: 0;
+}
+
+/* view all button styling */
+.admin-view-all {
+  background: none;
+  border: none;
+  color: var(--button);
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+/* underlines the view all button on hover */
+.admin-view-all:hover {
+  text-decoration: underline;
+}
+
+/* this is for the centered status dropdown */
+
+/* centers the selected status text inside the dropdown */
+.admin-status-select {
+  text-align: center;
+  text-align-last: center;
+}
+
+/* centers the status options inside the dropdown */
+.admin-status-select option {
+  text-align: center;
+}
+
+/* this is for change request status modal */
+
+/* dark overlay behind the change status modal */
+.admin-status-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(18, 38, 63, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 200;
+  padding: 16px;
+}
+
+/* main change request status modal box */
+.admin-status-modal {
+  background: white;
+  width: min(100%, 460px);
+  padding: 28px;
+  border-radius: 14px;
+  box-shadow: 0 10px 35px rgba(0, 0, 0, 0.18);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* change status modal heading */
+.admin-status-modal h2 {
+  font-size: 21px;
+  margin: 0;
+  color: var(--text);
+}
+
+/* description text inside the modal */
+.admin-status-modal p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+/* request title displayed inside the modal */
+.admin-status-modal > strong {
+  color: var(--text);
+  font-size: 16px;
+}
+
+/* displays the new status information */
+.admin-status-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: var(--bg);
+  padding: 12px;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+/* remarks label */
+.admin-status-modal label {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+/* optional text beside the remarks label */
+.admin-status-modal label span {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+/* remarks textarea styling */
+.admin-status-modal textarea {
+  width: 100%;
+  resize: vertical;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 12px;
+  font: inherit;
+  font-size: 14px;
+  color: var(--text);
+  background: white;
+  outline: none;
+}
+
+/* highlights the remarks textarea when selected */
+.admin-status-modal textarea:focus {
+  border-color: var(--button);
+  box-shadow: 0 0 0 2px rgba(0, 80, 120, 0.1);
+}
+
+/* container for cancel and confirm change buttons */
+.admin-status-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+/* general styling for modal action buttons */
+.admin-status-actions button {
+  padding: 10px 16px;
+  border-radius: 8px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* cancel button styling */
+.admin-status-cancel {
+  background: white;
+  border: 1px solid var(--line);
+  color: var(--text);
+}
+
+/* confirm change button styling */
+.admin-status-confirm {
+  background: var(--button);
+  border: 1px solid var(--button);
+  color: white;
+}
+
+/* slightly fades the confirm button when hovered */
+.admin-status-confirm:hover {
+  opacity: 0.9;
+}
