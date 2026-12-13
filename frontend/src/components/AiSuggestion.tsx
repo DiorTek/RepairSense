@@ -7,7 +7,7 @@ type Props = {
   preview: string;
   categories: Category[];
   selected: string;
-  onUse: (id: string, template?: string) => void;
+  onUse: (id: string, template?: string, detail?: string) => void;
 };
 
 export default function AiSuggestion({preview, categories, selected, onUse}: Props) {
@@ -23,10 +23,12 @@ export default function AiSuggestion({preview, categories, selected, onUse}: Pro
   const dialog = useRef<HTMLDialogElement>(null);
   const [filled, setFilled] = useState(false);
 
+  const [detail, setDetail] = useState("");
+
   async function suggest(fill = false) {
     if (!image.current || busy) return;
     const photo = image.current;
-    setFilled(false);
+    if (fill && filled) return;
     setBusy(true);
     setError("");
     setResult(undefined);
@@ -39,7 +41,7 @@ export default function AiSuggestion({preview, categories, selected, onUse}: Pro
         const name = categoryName(best.label);
         const category = name && categories.find(c => categoryName(c.category_name) === name);
         if (category && name) {
-          onUse(String(category.category_id), name);
+          onUse(String(category.category_id), name, detail.trim());
           setFilled(true);
         }
       }
@@ -64,12 +66,12 @@ export default function AiSuggestion({preview, categories, selected, onUse}: Pro
               <button type="button" className="rs-use" onClick={() => onUse(String(match.category_id))}>Use it</button>}
           </span> : "No matching category. Please select one manually.")}
       </div>
-      <button type="button" className="rs-template" disabled={busy || !categories.length}
+      <button type="button" className="rs-template" disabled={filled || busy || !categories.length}
         onClick={() => dialog.current?.showModal()}>
         <LuFilePenLine /> Fill with AI
       </button>
       <small role="status">
-        {filled && "Review the draft and priority. "}
+        {filled && "Draft added. Choose another photo to fill again. "}
         {result || filled
           ? "AI can make mistakes. Check the category and request details before submitting."
           : "Uses a local category template and keeps your existing text."}
@@ -80,14 +82,21 @@ export default function AiSuggestion({preview, categories, selected, onUse}: Pro
         <p id="rs-details">
           {template ? "Use the selected category (" + template + ")"
             : "Use the photo to suggest and select a category"} and fill any blank problem name or
-          description with a template? You can edit everything before submitting.
+          description? Existing text stays unchanged.
         </p>
-        <footer>
+        <label className="field">
+          <span>What did you notice? (optional)</span>
+          <input maxLength={60} value={detail} placeholder="e.g. Flickering hallway lights"
+            onChange={e => setDetail(e.target.value)}
+            onKeyDown={e => { if (e.key === "Enter") e.preventDefault(); }} />
+          <small>The model only detects the category. Add a specific issue for a more detailed draft.</small>
+        </label>
+        <footer style={{marginTop: 16}}>
           <button type="button" className="rs-no" onClick={() => dialog.current?.close()}>No</button>
           <button type="button" onClick={() => {
             dialog.current?.close();
             if (template) {
-              onUse(selected, template);
+              onUse(selected, template, detail.trim());
               setError("");
               setFilled(true);
             } else {
@@ -99,3 +108,4 @@ export default function AiSuggestion({preview, categories, selected, onUse}: Pro
     </div>
   </div>;
 }
+
