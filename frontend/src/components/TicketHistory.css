@@ -19,4 +19,58 @@
 .history-steps li.current { color:var(--button); font-weight:600; }
 .history-steps li.current svg { background:var(--button); color:white; }
 @media(max-width:720px) { .history-ticket { padding:14px; } .history-steps li { font-size:10px; } .history-filters { width:100%; } .history-filters label { flex:1; min-width:0; } }
+/* Horizontal layout ONLY for Ticket History */
+.history-only-view .history-ticket {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "heading bottom"
+    "meta bottom";
+  align-items: center;
+  gap: 12px 20px;
+  padding: 20px 24px;
+}
+
+.history-only-view .history-heading {
+  grid-area: heading;
+}
+
+.history-only-view .history-meta {
+  grid-area: meta;
+}
+
+.history-only-view .history-steps {
+  display: none;
+}
+
+.history-only-view .history-bottom {
+  grid-area: bottom;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.history-only-view .history-bottom p {
+  color: var(--priority-low-text);
+  text-align: right;
+}
+
+/* Mobile layout */
+@media (max-width: 600px) {
+  .history-only-view .history-ticket {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "heading"
+      "meta"
+      "bottom";
+  }
+
+  .history-only-view .history-bottom {
+    align-items: flex-start;
+  }
+
+  .history-only-view .history-bottom p {
+    text-align: left;
+  }
+}
 
