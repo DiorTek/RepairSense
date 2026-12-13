@@ -20,14 +20,29 @@ export default function AiSuggestion({preview, categories, selected, onUse}: Pro
   const current = categories.find(c => String(c.category_id) === selected);
   const template = current && categoryName(current.category_name);
 
-  async function suggest() {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [filled, setFilled] = useState(false);
+
+  async function suggest(fill = false) {
     if (!image.current || busy) return;
+    const photo = image.current;
+    setFilled(false);
     setBusy(true);
     setError("");
     setResult(undefined);
     try {
       const { classify } = await import("../ai/classifier");
-      setResult((await classify(image.current))[0]);
+      const best = result && fill ? result : (await classify(photo))[0];
+      if (image.current !== photo) return;
+      setResult(best);
+      if (fill) {
+        const name = categoryName(best.label);
+        const category = name && categories.find(c => categoryName(c.category_name) === name);
+        if (category && name) {
+          onUse(String(category.category_id), name);
+          setFilled(true);
+        }
+      }
     } catch {
       setError("Couldn’t analyze this photo. Check the model files or choose a category manually.");
     } finally {
@@ -38,19 +53,49 @@ export default function AiSuggestion({preview, categories, selected, onUse}: Pro
   return <div className="rs-assist">
     <img ref={image} src={preview} alt="Request preview" />
     <div>
-      <button type="button" disabled={busy} onClick={suggest}>
+      <button type="button" disabled={busy} onClick={() => suggest()}>
         <LuCpu /> {busy ? "Thinking…" : "Suggest a category"}
       </button>
       <div aria-live="polite">
         {error}
         {result && (match ?
           <span>Looks like <strong>{label}</strong> ({Math.round(result.probability*100)}% confidence).{" "}
-            <button type="button" className="rs-use" onClick={() => onUse(String(match.category_id))}>Use it</button>
+            {selected === String(match.category_id) ? "Selected" :
+              <button type="button" className="rs-use" onClick={() => onUse(String(match.category_id))}>Use it</button>}
           </span> : "No matching category. Please select one manually.")}
       </div>
-      <button type="button" className="rs-template" disabled={!template || busy}
-        onClick={() => onUse(selected,template)}><LuFilePenLine /> Fill blank fields</button>
-      <small>{template ? "Uses the selected category’s template. Review priority before sending." : "Choose a category to use a template."}</small>
+      <button type="button" className="rs-template" disabled={busy || !categories.length}
+        onClick={() => dialog.current?.showModal()}>
+        <LuFilePenLine /> Fill with AI
+      </button>
+      <small role="status">
+        {filled && "Review the draft and priority. "}
+        {result || filled
+          ? "AI can make mistakes. Check the category and request details before submitting."
+          : "Uses a local category template and keeps your existing text."}
+      </small>
+      <dialog ref={dialog} className="rs-confirm" aria-labelledby="rs-question"
+        aria-describedby="rs-details" onClick={event => event.stopPropagation()}>
+        <h3 id="rs-question">Fill this request with AI?</h3>
+        <p id="rs-details">
+          {template ? "Use the selected category (" + template + ")"
+            : "Use the photo to suggest and select a category"} and fill any blank problem name or
+          description with a template? You can edit everything before submitting.
+        </p>
+        <footer>
+          <button type="button" className="rs-no" onClick={() => dialog.current?.close()}>No</button>
+          <button type="button" onClick={() => {
+            dialog.current?.close();
+            if (template) {
+              onUse(selected, template);
+              setError("");
+              setFilled(true);
+            } else {
+              void suggest(true);
+            }
+          }}>Yes</button>
+        </footer>
+      </dialog>
     </div>
   </div>;
 }
