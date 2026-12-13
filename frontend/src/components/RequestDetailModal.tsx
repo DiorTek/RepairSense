@@ -46,6 +46,7 @@ function RequestDetailModal({
   const [newPreview, setNewPreview] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
 
   // Categories for the edit dropdown
   useEffect(() => {
@@ -335,16 +336,62 @@ function RequestDetailModal({
                     </button>
                   )}
 
-                  <button type="button" className="btn-danger" onClick={() => onDelete(request.id)}>
-                    <LuTrash2 aria-hidden="true" />
-                    Delete
-                  </button>
+                  <button
+                     type="button"
+                      className="btn-danger"
+                      onClick={() => setShowDeleteConfirm(true)}
+>                     <LuTrash2 aria-hidden="true" />
+                       Delete
+                      </button>
                 </div>
               </div>
             </>
           )}
         </div>
       </section>
+      {showDeleteConfirm && (
+      <div
+        className="delete-confirm-overlay"
+        onClick={() => setShowDeleteConfirm(false)}
+      >
+        <div
+          className="delete-confirm-box"
+          role="alertdialog"
+          aria-modal="true"
+          onClick={(e) => e.stopPropagation()}
+        >
+          <div className="delete-confirm-icon">
+            <LuTrash2 />
+          </div>
+
+          <h2>Delete Request?</h2>
+          <p>
+            Are you sure you want to delete
+            <strong> "{request.title}"</strong>?
+            This action cannot be undone.
+          </p>
+
+          <div className="delete-confirm-actions">
+            <button
+              type="button"
+              className="delete-cancel-btn"
+              onClick={() => setShowDeleteConfirm(false)}
+            >
+              Cancel
+            </button>
+
+            <button
+              type="button"
+              className="delete-confirm-btn"
+              onClick={() => onDelete(request.id)}
+            >
+              Yes, Delete
+            </button>
+          </div>
+        </div>
+      </div>
+    )}
+
     </div>
   );
 }

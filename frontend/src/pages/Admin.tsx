@@ -95,8 +95,7 @@ export default function Admin() {
 
   async function handleDeleteRequest(id: string) {
     const r = requests.find((x) => x.id === id);
-    if (!window.confirm(`Delete "${r?.title}"?`)) return;
-
+    
     try {
       setError("");
       await deleteRequest(id);
@@ -306,9 +305,6 @@ export default function Admin() {
                       <td>
                         <div className="admin-actions">
                           <button onClick={() => setDetailId(r.id)}>View</button>
-                          <button className="danger" onClick={() => handleDeleteRequest(r.id)}>
-                            Delete
-                          </button>
                         </div>
                       </td>
                     </tr>
