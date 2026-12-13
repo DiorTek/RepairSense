@@ -67,6 +67,43 @@ router.post("/login", async (req, res) => {
     }
 });
 
+router.patch("/me", requireAuth, async (req, res) => {
+    const { full_name, email, currentPassword, newPassword = "" } = req.body || {};
+    const name = typeof full_name === "string" ? full_name.trim() : "";
+    const address = typeof email === "string" ? email.trim().toLowerCase() : "";
+    if (!name || name.length > 45 || address.length > 255 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address)) {
+        return res.status(400).json({ error: "Enter a name and valid email address." });
+    }
+    if (typeof currentPassword !== "string" || !currentPassword) {
+        return res.status(400).json({ error: "Enter your current password." });
+    }
+    if (typeof newPassword !== "string" || (newPassword && (newPassword.length < 8 || bcrypt.truncates(newPassword)))) {
+        return res.status(400).json({ error: "Use at least 8 characters and at most 72 bytes for your new password." });
+    }
+    try {
+        const id = req.user.user_id;
+        const [[account]] = await pool.execute("SELECT password_hash FROM user WHERE user_id = ?", [id]);
+        if (!account?.password_hash || !(await bcrypt.compare(currentPassword, account.password_hash))) {
+            return res.status(403).json({ error: "Current password is incorrect." });
+        }
+        const hash = newPassword ? await bcrypt.hash(newPassword, 10) : account.password_hash;
+        const [result] = await pool.execute(
+            "UPDATE user SET full_name = ?, email = ?, password_hash = ? WHERE user_id = ? AND password_hash = ?",
+            [name, address, hash, id, account.password_hash]
+        );
+        if (!result.affectedRows) {
+            return res.status(409).json({ error: "Your account changed. Please sign in again." });
+        }
+        res.json({ ...req.user, full_name: name, email: address });
+    } catch (err) {
+        if (err.code === "ER_DUP_ENTRY") {
+            return res.status(409).json({ error: "That email is already registered." });
+        }
+        console.error("Account update failed", err.code || err.name);
+        res.status(500).json({ error: "Could not save account settings." });
+    }
+});
+
 router.post("/logout", (req, res) => {
     req.session.destroy(() => {
         res.clearCookie("connect.sid");
