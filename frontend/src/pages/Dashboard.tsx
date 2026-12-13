@@ -24,7 +24,6 @@ import {
   createRequest,
   deleteRequest,
   getRequests,
-  logoutUser,
   updateRequest,
 } from "../services/api";
 
@@ -94,7 +93,7 @@ function Dashboard() {
       filter === "history" ||
       r.status === filter;
 
-    const text = `${r.title} ${r.location}`.toLowerCase();
+    const text = ${r.title} ${r.location}.toLowerCase();
     return matchesFilter && text.includes(query.trim().toLowerCase());
   });
 

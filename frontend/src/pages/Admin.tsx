@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
+import AccountSettings from "../components/AccountSettings";
 import logo from "../assets/RepairSenseLogo_RemovedBackground.png";
 import RequestDetailModal from "../components/RequestDetailModal";
 import { DEPARTMENTS, STATUSES, STATUS_LABELS } from "../constants/requestOptions";
@@ -9,7 +10,6 @@ import {
   getHistory,
   getRequests,
   getUsers,
-  logoutUser,
   updateRequest,
   updateRequestStatus,
   updateUser,
@@ -39,7 +39,6 @@ type Section = (typeof sections)[number];
 const USER_ROLES = ["Student", "Faculty", "admin"];
 
 export default function Admin() {
-  const navigate = useNavigate();
 
   const [section, setSection] = useState<Section>("Overview");
   const [query, setQuery] = useState("");
@@ -121,8 +120,6 @@ async function confirmStatusChange() {
 }
 
   async function handleDeleteRequest(id: string) {
-    const r = requests.find((x) => x.id === id);
-    
     try {
       setError("");
       await deleteRequest(id);
@@ -160,7 +157,7 @@ async function confirmStatusChange() {
   }
 
   async function handleDeleteUser(u: AdminUser) {
-    if (!window.confirm(`Delete ${u.full_name}?`)) return;
+    if (!window.confirm(Delete ${u.full_name}?)) return;
 
     try {
       setError("");
@@ -169,11 +166,6 @@ async function confirmStatusChange() {
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not delete user.");
     }
-  }
-
-  async function handleLogout() {
-    await logoutUser().catch(() => {});
-    navigate("/login");
   }
 
   const count = (s: RequestStatus) => requests.filter((r) => r.status === s).length;
@@ -186,7 +178,7 @@ async function confirmStatusChange() {
         ? r.status === "resolved"
         : section !== "Ticket Progress" || statusFilter === "all" || r.status === statusFilter;
 
-    const text = `${r.title} ${r.fullName} ${r.location} ${r.id}`.toLowerCase();
+    const text = ${r.title} ${r.fullName} ${r.location} ${r.id}.toLowerCase();
     return matchesStatus && text.includes(query.toLowerCase());
   });
 
@@ -237,6 +229,7 @@ const displayedRequests =
         <Link className="admin-back" to="/dashboard">
           ← User dashboard
         </Link>
+        <AccountSettings onSaved={loadAll} />
       </aside>
 
       <main className="main">
@@ -245,9 +238,6 @@ const displayedRequests =
             <h1>{section === "Overview" ? "Admin Dashboard" : section}</h1>
             <p>Manage campus maintenance requests and administrative records.</p>
           </div>
-          <button className="btn-secondary" type="button" onClick={handleLogout}>
-            Log out
-          </button>
         </header>
 
         {error && (
@@ -451,8 +441,8 @@ const displayedRequests =
               <div className="admin-log" key={h.history_id}>
                 <strong>
                   #{h.ticket_id} {h.title ?? "(deleted ticket)"}:{" "}
-                  {h.old_status ? `${h.old_status} → ${h.new_status}` : h.new_status}
-                  {h.remarks ? ` · ${h.remarks}` : ""}
+                  {h.old_status ? ${h.old_status} → ${h.new_status} : h.new_status}
+                  {h.remarks ?  · ${h.remarks} : ""}
                 </strong>
                 <small>
                   {h.changed_by} · {new Date(h.created_at).toLocaleString()}
