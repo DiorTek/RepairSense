@@ -1,3 +1,5 @@
+import { AccountContext } from "./account";
+import type { User } from "./types/request";
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
@@ -8,12 +10,12 @@ import Landing from "./pages/Landing";
 import { getMe } from "./services/api";
 
 function RequireAuth({ children, admin = false }: { children: ReactNode; admin?: boolean }) {
-  const [state, setState] = useState<"loading" | "ok" | "nologin" | "denied">("loading");
+  const [state, setState] = useState<"loading" | User | "nologin" | "denied">("loading");
 
   useEffect(() => {
     getMe()
       .then((user) =>
-        setState(admin && user.role.toLowerCase() !== "admin" ? "denied" : "ok"),
+        setState(admin && user.role.toLowerCase() !== "admin" ? "denied" : user),
       )
       .catch(() => setState("nologin"));
   }, [admin]);
@@ -21,7 +23,7 @@ function RequireAuth({ children, admin = false }: { children: ReactNode; admin?:
   if (state === "loading") return <p style={{ padding: 24 }}>Loading...</p>;
   if (state === "nologin") return <Navigate to="/login" replace />;
   if (state === "denied") return <Navigate to="/dashboard" replace />;
-  return <>{children}</>;
+  return <AccountContext.Provider value={{ user: state, setUser: setState }}>{children}</AccountContext.Provider>;
 }
 
 function App() {
@@ -38,3 +40,4 @@ function App() {
 }
 
 export default App;
+

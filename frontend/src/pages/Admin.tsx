@@ -157,7 +157,7 @@ async function confirmStatusChange() {
   }
 
   async function handleDeleteUser(u: AdminUser) {
-    if (!window.confirm(Delete ${u.full_name}?)) return;
+    if (!window.confirm(`Delete ${u.full_name}?`)) return;
 
     try {
       setError("");
@@ -178,7 +178,7 @@ async function confirmStatusChange() {
         ? r.status === "resolved"
         : section !== "Ticket Progress" || statusFilter === "all" || r.status === statusFilter;
 
-    const text = ${r.title} ${r.fullName} ${r.location} ${r.id}.toLowerCase();
+    const text = `${r.title} ${r.fullName} ${r.location} ${r.id}`.toLowerCase();
     return matchesStatus && text.includes(query.toLowerCase());
   });
 
@@ -441,8 +441,8 @@ const displayedRequests =
               <div className="admin-log" key={h.history_id}>
                 <strong>
                   #{h.ticket_id} {h.title ?? "(deleted ticket)"}:{" "}
-                  {h.old_status ? ${h.old_status} → ${h.new_status} : h.new_status}
-                  {h.remarks ?  · ${h.remarks} : ""}
+                  {h.old_status ? `${h.old_status} → ${h.new_status}` : h.new_status}
+                  {h.remarks ? ` · ${h.remarks}` : ""}
                 </strong>
                 <small>
                   {h.changed_by} · {new Date(h.created_at).toLocaleString()}
