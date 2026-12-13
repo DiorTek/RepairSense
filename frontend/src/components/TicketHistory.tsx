@@ -7,7 +7,7 @@ import "./TicketHistory.css";
 export default function TicketHistory({ requests, onOpen, progress = false }: { requests: RepairRequest[]; onOpen: (id: string) => void; progress?: boolean }) {
   const [status, setStatus] = useState<RequestStatus | "all">("all");
   const [order, setOrder] = useState("newest");
- const visible = requests
+  const visible = requests
   .filter(r =>
     (progress ? r.status !== "resolved" : r.status === "resolved") &&
     (status === "all" || r.status === status)
@@ -16,16 +16,23 @@ export default function TicketHistory({ requests, onOpen, progress = false }: { 
     (Date.parse(b.createdAt) - Date.parse(a.createdAt)) *
     (order === "newest" ? 1 : -1)
   );
-  return <section className="history-view" aria-label={progress ? "Ticket progress" : "Ticket history"}>el={progress ? "Ticket progress" : "Ticket history"}
 
-    <div className="history-toolbar"><div><h2><LuHistory aria-hidden="true" /> {progress ? "Track ticket progress" : "Request history"}</h2><p aria-live="polite">{visible.length} matching request{visible.length === 1 ? "" : "s"}</p></div><div className="history-filters">
-      <label>Status<select value={status} onChange={e => setStatus(e.target.value as RequestStatus | "all")}><option value="all">All statuses</option> {STATUSES.filter(s => !progress || s !== "resolved").map(s => (
-  <option key={s} value={s}>{STATUS_LABELS[s]}</option>
-))}</select></label>
-      <label>Sort by<select value={order} onChange={e => setOrder(e.target.value)}><option value="newest">Newest first</option><option value="oldest">Oldest first</option></select></label>
-    </div></div>
+  return <section
+  className={`history-view ${progress ? "progress-view" : "history-only-view"}`}
+  aria-label={progress ? "Ticket progress" : "Ticket history"} >
+
+    <div className="history-toolbar">
+      <div><h2><LuHistory aria-hidden="true" /> {progress ? "Track ticket progress" : "Request history"}</h2><p aria-live="polite">{visible.length} matching request{visible.length === 1 ? "" : "s"}</p></div>
+        <div className="history-filters">
+        <label>Status<select value={status} onChange={e => setStatus(e.target.value as RequestStatus | "all")}><option value="all">All statuses</option> {STATUSES.filter(s => !progress || s !== "resolved").map(s => (
+        <option key={s} value={s}>{STATUS_LABELS[s]}</option> ))}</select></label>
+        <label>Sort by<select value={order} onChange={e => setOrder(e.target.value)}><option value="newest">Newest first</option><option value="oldest">Oldest first</option></select></label>
+      </div>
+    </div>
+    
     {visible.length === 0 ? <div className="empty-state"><h2>No matching tickets</h2><p>Submitted requests will appear here. Try changing your search or filters.</p></div> : visible.map(r => {
       const current = STATUSES.indexOf(r.status);
+
       return <article className="history-ticket" key={r.id}>
         <div className="history-heading"><div><small>Ticket #{r.id}</small><h3>{r.title}</h3></div><span className={`status-badge ${r.status}`}>{STATUS_LABELS[r.status]}</span></div>
         <div className="history-meta"><span><LuCalendar /> Submitted {new Date(r.createdAt).toLocaleDateString()}</span><span><LuMapPin /> {r.location}</span><span className="tag">{r.category}</span><span className={`priority priority-${r.priority.toLowerCase()}`}>{r.priority} priority</span></div>

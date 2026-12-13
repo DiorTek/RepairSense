@@ -8,6 +8,7 @@ import {
   LuTrash2,
   LuUser,
   LuX,
+  LuCircleCheck,
 } from "react-icons/lu";
 import { STATUS_LABELS } from "../constants/requestOptions";
 import { getCategories } from "../services/api";
@@ -46,7 +47,7 @@ function RequestDetailModal({
   const [newPreview, setNewPreview] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
-  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [popup, setPopup] = useState<"success" | "delete" | null>(null);
 
   // Categories for the edit dropdown
   useEffect(() => {
@@ -67,15 +68,23 @@ function RequestDetailModal({
   // Close on Escape and lock page scrolling
   useEffect(() => {
     function handleKeyDown(e: KeyboardEvent) {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape") {
+      if (popup) {
+        setPopup(null);
+      } else {
+        onClose();
+      }
     }
+  }
+    
     document.addEventListener("keydown", handleKeyDown);
     document.body.classList.add("no-scroll");
+    
     return () => {
       document.removeEventListener("keydown", handleKeyDown);
       document.body.classList.remove("no-scroll");
     };
-  }, [onClose]);
+  }, [onClose,popup]);
 
   function handleChange(
     e: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>,
@@ -124,6 +133,7 @@ function RequestDetailModal({
     try {
       setSaving(true);
       setError("");
+
       await onUpdate(request.id, {
         ...form,
         title: form.title.trim(),
@@ -131,8 +141,13 @@ function RequestDetailModal({
         description: form.description.trim(),
         photo: newPhoto,
       });
+
       setNewPhoto(null);
       setIsEditing(false);
+      setPopup("success");
+
+      console.log("Success popup triggered");
+      
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not save changes.");
     } finally {
@@ -336,61 +351,90 @@ function RequestDetailModal({
                     </button>
                   )}
 
-                  <button
-                     type="button"
-                      className="btn-danger"
-                      onClick={() => setShowDeleteConfirm(true)}
->                     <LuTrash2 aria-hidden="true" />
-                       Delete
-                      </button>
+                  <button type="button" className="btn-danger" onClick={() => setPopup("delete")}>
+                    <LuTrash2 aria-hidden="true" />
+                    Delete
+                  </button>
                 </div>
               </div>
             </>
           )}
         </div>
-      </section>
-      {showDeleteConfirm && (
-      <div
-        className="delete-confirm-overlay"
-        onClick={() => setShowDeleteConfirm(false)}
-      >
+            </section>
+
+      {popup && (
         <div
-          className="delete-confirm-box"
-          role="alertdialog"
-          aria-modal="true"
+          className="request-popup-overlay"
           onClick={(e) => e.stopPropagation()}
         >
-          <div className="delete-confirm-icon">
-            <LuTrash2 />
-          </div>
+          <div
+            className="request-popup-box"
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="popup-title"
+            aria-describedby="popup-description"
+          >
+            {popup === "success" ? (
+              <>
+                <div className="popup-icon popup-success">
+                  <LuCircleCheck />
+                </div>
 
-          <h2>Delete Request?</h2>
-          <p>
-            Are you sure you want to delete
-            <strong> "{request.title}"</strong>?
-            This action cannot be undone.
-          </p>
+                <h3 id="popup-title">Changes Saved!</h3>
 
-          <div className="delete-confirm-actions">
-            <button
-              type="button"
-              className="delete-cancel-btn"
-              onClick={() => setShowDeleteConfirm(false)}
-            >
-              Cancel
-            </button>
+                <p id="popup-description">
+                  Your maintenance request has been
+                  successfully updated.
+                </p>
 
-            <button
-              type="button"
-              className="delete-confirm-btn"
-              onClick={() => onDelete(request.id)}
-            >
-              Yes, Delete
-            </button>
+                <button
+                  type="button"
+                  className="popup-btn-ok"
+                  onClick={() => setPopup(null)}
+                  autoFocus
+                >
+                  OK
+                </button>
+              </>
+            ) : (
+              <>
+                <div className="popup-icon popup-delete">
+                  <LuTrash2 />
+                </div>
+
+                <h3 id="popup-title">Delete Request?</h3>
+
+                <p id="popup-description">
+                  Are you sure you want to delete this request?
+                  This action cannot be undone.
+                </p>
+
+                <div className="popup-actions">
+                  <button
+                    type="button"
+                    className="btn-cancel"
+                    onClick={() => setPopup(null)}
+                    autoFocus
+                  >
+                    Cancel
+                  </button>
+
+                  <button
+                    type="button"
+                    className="popup-btn-delete"
+                    onClick={() => {
+                      setPopup(null);
+                      onDelete(request.id);
+                    }}
+                  >
+                    Delete
+                  </button>
+                </div>
+              </>
+            )}
           </div>
         </div>
-      </div>
-    )}
+      )}
 
     </div>
   );
