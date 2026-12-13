@@ -23,7 +23,6 @@ import {
   createRequest,
   deleteRequest,
   getRequests,
-  logoutUser,
   updateRequest,
 } from "../services/api";
 
@@ -91,7 +90,7 @@ function Dashboard() {
       filter === "history" ||
       r.status === filter;
 
-    const text = `${r.title} ${r.location}`.toLowerCase();
+    const text = ${r.title} ${r.location}.toLowerCase();
     return matchesFilter && text.includes(query.trim().toLowerCase());
   });
 
@@ -153,11 +152,6 @@ function Dashboard() {
     setOpenInEditMode(false);
   }
 
-  async function handleLogout() {
-    await logoutUser().catch(() => {});
-    navigate("/login");
-  }
-
   return (
     <div className="app">
       <Sidebar activeFilter={filter} counts={counts} onFilterChange={setFilter} />
@@ -173,9 +167,6 @@ function Dashboard() {
             <button className="btn-primary" type="button" onClick={() => setIsModalOpen(true)}>
               <LuPlus aria-hidden="true" />
               New Request
-            </button>
-            <button className="btn-secondary" type="button" onClick={handleLogout}>
-              Log out
             </button>
           </div>
         </header>
