@@ -19,3 +19,4 @@
 .history-steps li.current { color:var(--button); font-weight:600; }
 .history-steps li.current svg { background:var(--button); color:white; }
 @media(max-width:720px) { .history-ticket { padding:14px; } .history-steps li { font-size:10px; } .history-filters { width:100%; } .history-filters label { flex:1; min-width:0; } }
+
