@@ -1,3 +1,6 @@
+import { useRef } from "react";
+import AiSuggestion from "./AiSuggestion";
+import { categoryName } from "../ai/categories";
 
 import { useEffect, useState } from "react";
 import type { ChangeEvent, FormEvent } from "react";
@@ -50,14 +53,7 @@ function NewRequestModal({
 
         if (!active) return;
 
-        setCategories(data);
-
-        if (data.length > 0) {
-          setForm((prev) => ({
-            ...prev,
-            category_id: String(data[0].category_id),
-          }));
-        }
+        setCategories(data.filter(c => categoryName(c.category_name)));
       } catch (err) {
         if (active) {
           setError(
@@ -110,6 +106,8 @@ function NewRequestModal({
 
 
 
+  const generated = useRef(new Set<string>());
+
   function handleChange(
     e: ChangeEvent<
       HTMLInputElement |
@@ -118,6 +116,7 @@ function NewRequestModal({
     >
   ) {
     const { name, value } = e.target;
+    generated.current.delete(name);
 
     setForm((prev) => ({
       ...prev,
@@ -127,6 +126,14 @@ function NewRequestModal({
 
 function handlePhotoChange(e: ChangeEvent<HTMLInputElement>) {
   const file = e.target.files?.[0] ?? null;
+  const clear = new Set(generated.current);
+  generated.current.clear();
+  setForm(prev => ({
+    ...prev,
+    title: clear.has("title") ? "" : prev.title,
+    description: clear.has("description") ? "" : prev.description,
+    category_id: clear.has("category_id") ? "" : prev.category_id,
+  }));
 
   if (!file) {
     setPhoto(null);
@@ -258,7 +265,7 @@ function handlePhotoChange(e: ChangeEvent<HTMLInputElement>) {
             name="description"
             value={form.description}
             onChange={handleChange}
-            rows={3}
+            rows={6}
             placeholder="Enter description"
           />
         </label>
@@ -273,11 +280,37 @@ function handlePhotoChange(e: ChangeEvent<HTMLInputElement>) {
           />
         </label>
 
-        {preview && (
-          <img
-            className="photo-preview"
-            src={preview}
-            alt="Photo preview"
+        {preview && photo && (
+          <AiSuggestion key={preview} preview={preview} categories={categories}
+            selected={form.category_id}
+            onUse={(id, template, detail) => {
+              if (id !== form.category_id) generated.current.add("category_id");
+              const changes: Partial<FormState> = { category_id: id };
+              if (template) {
+                const drafts: Record<string, [string, string]> = {
+                  Electrical: ["Electrical inspection", "Check the affected electrical equipment and determine whether it needs repair."],
+                  Plumbing: ["Plumbing inspection", "Check the fixture and nearby connections for leaks or drainage problems."],
+                  "IT/Network": ["IT or network support", "Test the equipment and its connection to identify the source of the issue."],
+                  Others: ["Campus maintenance inspection", "Identify the affected item and determine what maintenance it needs."],
+                };
+                const [subject, action] = drafts[template] ?? drafts.Others;
+                const location = form.location.trim();
+                const place = location ? " at " + location : "";
+                const issue = detail || form.title.trim() || form.description.trim().split(/[.!?\n]/)[0];
+                if (!form.title.trim()) {
+                  const title = issue || subject + place;
+                  changes.title = title.length > 60 ? title.slice(0, 59) + "…" : title;
+                  generated.current.add("title");
+                }
+                if (!form.description.trim()) {
+                  const observation = issue ? " Reported issue: " + issue.replace(/[.!?]+$/, "") + "." : "";
+                  changes.description = "Please review the attached photo and arrange a maintenance visit" + place + "." +
+                    observation + " " + action + " Please record the findings and let me know if a follow-up visit is needed.";
+                  generated.current.add("description");
+                }
+              }
+              setForm(prev => ({ ...prev, ...changes }));
+            }}
           />
         )}
 
@@ -301,14 +334,14 @@ function handlePhotoChange(e: ChangeEvent<HTMLInputElement>) {
                   No categories available
                 </option>
               ) : (
-                categories.map((category) => (
+                <><option value="">Choose a category</option>{categories.map((category) => (
                   <option
                     key={category.category_id}
                     value={String(category.category_id)}
                   >
-                    {category.category_name}
+                    {categoryName(category.category_name)}
                   </option>
-                ))
+                ))}</>
               )}
             </select>
           </label>
@@ -356,3 +389,6 @@ function handlePhotoChange(e: ChangeEvent<HTMLInputElement>) {
 }
 
 export default NewRequestModal;
+
+
+

@@ -64,34 +64,52 @@ router.post("/", requireAuth, upload.single("photo"), async (req, res) => {
         return res.status(400).json({ error });
     }
 
+    let connection;
+    let ticket;
     try {
+        connection = await pool.getConnection();
+        await connection.beginTransaction();
         let photoId = null;
 
         if (req.file) {
-            const [photoResult] = await pool.query(
+            const [photoResult] = await connection.query(
                 "INSERT INTO photo (photo_name) VALUES (?)",
                 [req.file.filename]
             );
             photoId = photoResult.insertId;
         }
 
-        const [result] = await pool.query(
+        const [result] = await connection.query(
             "INSERT INTO ticket (title, description, location, status, priority_id, category_id, user_id, photo_id) VALUES (?, ?, ?, 'Pending', ?, ?, ?, ?)",
             [data.title, data.description, data.location, data.priority_id, data.category_id, req.user.user_id, photoId]
         );
 
-        await pool.query(
+        await connection.query(
             "INSERT INTO ticket_history (ticket_id, user_id, old_status, new_status, remarks, created_at) VALUES (?, ?, NULL, 'Pending', 'Request submitted', NOW())",
             [result.insertId, req.user.user_id]
         );
 
-        const [rows] = await pool.query(SELECT_REQUEST + " WHERE t.ticket_id = ?", [result.insertId]);
-        res.status(201).json(rows[0]);
+        const [rows] = await connection.query(SELECT_REQUEST + " WHERE t.ticket_id = ?", [result.insertId]);
+        if (!rows.length) throw new Error("Ticket could not be read back");
+        ticket = rows[0];
+        await connection.commit();
     } catch (err) {
+        if (connection) {
+            try {
+                await connection.rollback();
+            } catch (rollbackError) {
+                connection.destroy();
+                connection = null;
+                console.error("Rollback failed", rollbackError.code);
+            }
+        }
         removeUpload(req);
         console.error("Create Ticket Error:", err);
-        res.status(500).json({ error: "Could not create ticket" });
+        return res.status(500).json({ error: "Could not create ticket" });
+    } finally {
+        connection?.release();
     }
+    res.status(201).json(ticket);
 });
 
 // LIST: admin sees all, everyone else sees only their own
@@ -263,3 +281,4 @@ router.delete("/:id", requireAuth, async (req, res) => {
 });
 
 module.exports = router;
+

@@ -61,6 +61,11 @@ app.use("/api/auth", authRouter);
 app.use("/api/admin", adminRouter);
 app.use((err, req, res, next) => {
     console.error("Server Error:", err);
+    if (["EPERM", "EACCES", "ENOSPC", "EROFS", "ENOENT"].includes(err.code)) {
+        return res.status(500).json({
+            error: "Could not save the photo. Please retry or submit without a photo."
+        });
+    }
 
     res.status(400).json({
         error: err.message || "Request failed"
@@ -72,3 +77,4 @@ app.listen(PORT, () => {
         `RepairSense API running at http://localhost:${PORT}`
     );
 });
+

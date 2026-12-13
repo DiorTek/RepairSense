@@ -196,3 +196,31 @@
   font-size: 18px;
 }
 }
+
+/* ---------- Log Out Confirmation Popup ---------- */
+
+.popup-logout {
+  background: #fef3c7;
+  color: #d97706;
+}
+
+.popup-btn-logout {
+  padding: 10px 20px;
+  border: none;
+  border-radius: 8px;
+  background: var(--button);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.2s ease;
+}
+
+.popup-btn-logout:hover {
+  opacity: 0.85;
+}
+
+.popup-btn-logout:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
