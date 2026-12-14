@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 
-function CallToAction() {
+function CallToAction({ destination }: { destination?: string }) {
   return (
     <section className="lp-cta">
       <div className="lp-container">
@@ -9,9 +9,11 @@ function CallToAction() {
           Open the dashboard to submit a request or check the status of an
           existing one.
         </p>
-        <Link to="/signup" className="lp-btn lp-btn-sand">
-          Get Started
-        </Link>
+        {destination && (
+          <Link to={destination} className="lp-btn lp-btn-sand">
+            {destination === "/signup" ? "Get Started" : "Go to Dashboard"}
+          </Link>
+        )}
       </div>
     </section>
   );

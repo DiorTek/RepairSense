@@ -2,7 +2,8 @@ import { useContext, useRef, useState, type FormEvent } from "react";
 import { LuChevronsUpDown, LuEye, LuEyeOff, LuLogOut, LuSettings, LuX } from "react-icons/lu";
 import { useNavigate } from "react-router-dom";
 import { AccountContext } from "../account";
-import { logoutUser, updateProfile } from "../services/api";
+import LogoutDialog from "./LogoutDialog";
+import { updateProfile } from "../services/api";
 import "./NewRequestModal.css";
 
 function validPassword(value: string) {
@@ -69,17 +70,7 @@ export default function AccountSettings({ onSaved }: { onSaved?: () => void }) {
     }
   }
 
-  async function logout() {
-    if (busy) return;
-    setBusy(true);
-    try {
-      await logoutUser();
-      navigate("/login", { replace: true });
-    } catch {
-      setError("Could not log out. Please retry.");
-      setBusy(false);
-    }
-  }
+
 
   return (
     <div className="account-panel">
@@ -115,22 +106,7 @@ export default function AccountSettings({ onSaved }: { onSaved?: () => void }) {
         )}
       </div>
       {notice && <small role="status">{notice}</small>}
-      <dialog className="modal-box account-dialog" ref={logoutDialog}
-        aria-labelledby="logout-heading" aria-describedby="logout-description"
-        onCancel={e => { if (busy) e.preventDefault(); }}>
-        <div className="modal-head">
-          <h2 id="logout-heading">Log out of RepairSense?</h2>
-        </div>
-        <p id="logout-description">Are you sure you want to log out of your account?</p>
-        {error && <p className="error-message" role="alert">{error}</p>}
-        <div className="modal-actions">
-          <button type="button" className="btn-secondary" disabled={busy}
-            onClick={() => logoutDialog.current?.close()}>Cancel</button>
-          <button type="button" className="btn-primary" disabled={busy} onClick={logout}>
-            {busy ? "Logging out..." : "Log out"}
-          </button>
-        </div>
-      </dialog>
+      <LogoutDialog dialogRef={logoutDialog} onLogout={() => navigate("/login", { replace: true })} />
       <dialog className="modal-box account-dialog" ref={dialog} aria-labelledby="account-heading"
         onCancel={e => { if (busy) e.preventDefault(); }}
         onClose={() => {

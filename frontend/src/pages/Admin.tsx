@@ -1,23 +1,21 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import { LuArrowLeft, LuTrash2 } from "react-icons/lu";
 import AccountSettings from "../components/AccountSettings";
 import logo from "../assets/RepairSenseLogo_RemovedBackground.png";
 import RequestDetailModal from "../components/RequestDetailModal";
+import TicketHistory from "../components/TicketHistory";
 import { DEPARTMENTS, STATUSES, STATUS_LABELS } from "../constants/requestOptions";
 import {
   deleteRequest,
   deleteUser,
-  getHistory,
   getRequests,
   getUsers,
-  updateRequest,
   updateRequestStatus,
   updateUser,
 } from "../services/api";
 import type {
   AdminUser,
-  HistoryEntry,
-  NewRequestInput,
   RepairRequest,
   RequestStatus,
 } from "../types/request";
@@ -25,14 +23,14 @@ import "./Dashboard.css";
 import "../components/Sidebar.css";
 import "./Admin.css";
 
+const priorityRank = { High: 0, Medium: 1, Low: 2 };
+
 const sections = [
-  "Overview",
   "All Requests",
   "Ticket Progress",
   "Ticket History",
   "User Management",
   "Roles & Permissions",
-  "Activity Logs",
 ] as const;
 type Section = (typeof sections)[number];
 
@@ -40,16 +38,19 @@ const USER_ROLES = ["Student", "Faculty", "admin"];
 
 export default function Admin() {
 
-  const [section, setSection] = useState<Section>("Overview");
+  const [section, setSection] = useState<Section>("All Requests");
   const [query, setQuery] = useState("");
-  const [statusFilter, setStatusFilter] = useState<RequestStatus | "all">("all");
+  const [stage, setStage] = useState<RequestStatus | "all">("all");
 
   const [requests, setRequests] = useState<RepairRequest[]>([]);
   const [users, setUsers] = useState<AdminUser[]>([]);
-  const [history, setHistory] = useState<HistoryEntry[]>([]);
 
   const [detailId, setDetailId] = useState<string | null>(null);
   const [editingUser, setEditingUser] = useState<AdminUser | null>(null);
+  const deleteDialog = useRef<HTMLDialogElement>(null);
+  const [deleteTarget, setDeleteTarget] = useState<AdminUser | null>(null);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState("");
   
   const [pendingStatusChange, setPendingStatusChange] = useState<{
   request: RepairRequest;
@@ -65,10 +66,9 @@ const [statusRemarks, setStatusRemarks] = useState("");
     try {
       setLoading(true);
       setError("");
-      const [r, u, h] = await Promise.all([getRequests(), getUsers(), getHistory()]);
+      const [r, u] = await Promise.all([getRequests(), getUsers()]);
       setRequests(r);
       setUsers(u);
-      setHistory(h);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not load data.");
     } finally {
@@ -108,7 +108,6 @@ async function confirmStatusChange() {
       prev.map((x) => (x.id === request.id ? updated : x))
     );
 
-    setHistory(await getHistory());
 
     setPendingStatusChange(null);
     setStatusRemarks("");
@@ -125,15 +124,9 @@ async function confirmStatusChange() {
       await deleteRequest(id);
       setRequests((prev) => prev.filter((x) => x.id !== id));
       setDetailId(null);
-      setHistory(await getHistory());
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not delete request.");
     }
-  }
-
-  async function handleUpdateRequest(id: string, input: NewRequestInput) {
-    const updated = await updateRequest(id, input);
-    setRequests((prev) => prev.map((x) => (x.id === id ? updated : x)));
   }
 
   async function handleSaveUser(e: React.FormEvent) {
@@ -156,42 +149,49 @@ async function confirmStatusChange() {
     }
   }
 
-  async function handleDeleteUser(u: AdminUser) {
-    if (!window.confirm(`Delete ${u.full_name}?`)) return;
+  async function handleDeleteUser() {
+    if (!deleteTarget || deleting) return;
+    setDeleting(true);
+    setDeleteError("");
 
     try {
       setError("");
-      await deleteUser(u.user_id);
-      setUsers((prev) => prev.filter((x) => x.user_id !== u.user_id));
+      await deleteUser(deleteTarget.user_id);
+      setUsers((prev) => prev.filter((x) => x.user_id !== deleteTarget.user_id));
+      deleteDialog.current?.close();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not delete user.");
+      setDeleteError(err instanceof Error ? err.message : "Could not delete user.");
+    } finally {
+      setDeleting(false);
     }
   }
 
   const count = (s: RequestStatus) => requests.filter((r) => r.status === s).length;
 
-  const ticketView = ["Overview", "All Requests", "Ticket Progress", "Ticket History"].includes(section);
+  const progressView = section === "Ticket Progress";
+  const ticketView = progressView || section === "All Requests" || section === "Ticket History";
 
-  const visible = requests.filter((r) => {
-    const matchesStatus =
-      section === "Ticket History"
-        ? r.status === "resolved"
-        : section !== "Ticket Progress" || statusFilter === "all" || r.status === statusFilter;
+  const userSearch = query.trim().toLowerCase();
+  const visibleUsers = userSearch
+    ? users.filter((user) =>
+        [user.full_name, user.email, user.role, user.department].some((field) =>
+          field?.toLowerCase().includes(userSearch)
+        )
+      )
+    : users;
+
+  const sectionRequests = progressView
+    ? requests
+        .filter(r => r.status !== "resolved")
+        .sort((a, b) => priorityRank[a.priority] - priorityRank[b.priority])
+    : requests;
+  const visible = sectionRequests.filter((r) => {
+    if (progressView && stage !== "all" && r.status !== stage) return false;
+    if (section === "All Requests" && r.status !== "pending") return false;
 
     const text = `${r.title} ${r.fullName} ${r.location} ${r.id}`.toLowerCase();
-    return matchesStatus && text.includes(query.toLowerCase());
+    return text.includes(query.toLowerCase());
   });
-
-const recentRequests = [...requests]
-  .sort(
-    (a, b) =>
-      new Date(b.createdAt).getTime() -
-      new Date(a.createdAt).getTime()
-  )
-  .slice(0, 5);
-
-const displayedRequests =
-  section === "Overview" ? recentRequests : visible;
 
   const detail = requests.find((r) => r.id === detailId) ?? null;
 
@@ -217,8 +217,8 @@ const displayedRequests =
               className={`nav-item ${section === s ? "active" : ""}`}
               onClick={() => {
                 setSection(s);
+                setStage("all");
                 setQuery("");
-                setStatusFilter("all");
               }}
             >
               {s}
@@ -226,8 +226,9 @@ const displayedRequests =
           ))}
         </nav>
 
-        <Link className="admin-back" to="/dashboard">
-          ← User dashboard
+        <Link className="dashboard-switch" to="/dashboard">
+          <LuArrowLeft size={17} aria-hidden="true" />
+          User dashboard
         </Link>
         <AccountSettings onSaved={loadAll} />
       </aside>
@@ -235,7 +236,7 @@ const displayedRequests =
       <main className="main">
         <header className="page-head">
           <div>
-            <h1>{section === "Overview" ? "Admin Dashboard" : section}</h1>
+            <h1>{section}</h1>
             <p>Manage campus maintenance requests and administrative records.</p>
           </div>
         </header>
@@ -248,7 +249,7 @@ const displayedRequests =
 
         {loading && <p>Loading from database...</p>}
 
-        {!loading && section === "Overview" && (
+        {!loading && section === "All Requests" && (
           <section className="stats">
             <div className="stat"><span>Total Requests</span><strong>{requests.length}</strong></div>
             <div className="stat"><span>Pending</span><strong>{count("pending")}</strong></div>
@@ -259,50 +260,31 @@ const displayedRequests =
 
         {!loading && ticketView && (
           <section className="admin-panel">
-            <div className="admin-panel-heading">
-  <h2>
-    {section === "Overview" ? "Recent Requests" : section}
-  </h2>
-
-  {section === "Overview" && (
-    <button
-      type="button"
-      className="admin-view-all"
-      onClick={() => {
-        setSection("All Requests");
-        setQuery("");
-        setStatusFilter("all");
-      }}
-    >
-      View All →
-    </button>
-  )}
-</div>
-
-{section !== "Overview" && (
-  <input
-    className="admin-search"
-    aria-label="Search requests"
-    placeholder="Search requests…"
-    value={query}
-    onChange={(e) => setQuery(e.target.value)}
-  />
-)}
-            {section === "Ticket Progress" && (
-              <label className="admin-progress-filter">
-                Status{" "}
-                <select
-                  value={statusFilter}
-                  onChange={(e) => setStatusFilter(e.target.value as RequestStatus | "all")}
-                >
-                  <option value="all">All statuses</option>
-                  {STATUSES.map((s) => (
-                    <option key={s} value={s}>{STATUS_LABELS[s]}</option>
-                  ))}
-                </select>
-              </label>
+            {section !== "Ticket History" && <h2>{section}</h2>}
+            {progressView && (
+              <div className="admin-stage-filters" role="group" aria-label="Filter by status">
+                <button type="button" aria-pressed={stage === "all"} onClick={() => setStage("all")}>
+                  All ({sectionRequests.length})
+                </button>
+                {STATUSES.filter(status => status !== "resolved").map(status => (
+                  <button key={status} type="button" aria-pressed={stage === status}
+                    onClick={() => setStage(status)}>
+                    {STATUS_LABELS[status]} ({count(status)})
+                  </button>
+                ))}
+              </div>
             )}
+            <input
+              className="admin-search"
+              aria-label="Search requests"
+              placeholder="Search requests..."
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
 
+            {section === "Ticket History" ? (
+              <TicketHistory requests={visible} onOpen={setDetailId} showRequester />
+            ) : (
             <div className="admin-scroll">
               <table>
                 <thead>
@@ -315,35 +297,38 @@ const displayedRequests =
                   </tr>
                 </thead>
                 <tbody>
-                    {displayedRequests.map((r) => (
-                    <tr key={r.id}>
+                  {visible.map((r) => (
+                    <tr key={r.id} className={progressView && r.priority === "High" ? "admin-urgent" : undefined}>
                       <td>
                         <strong>{r.title}</strong>
                         <small>#{r.id} · {r.location}</small>
                       </td>
                       <td>{r.fullName}</td>
-                      <td>{r.priority}</td>
                       <td>
-                        <select
-                          className="admin-status-select"
-                          aria-label={`Status for ${r.title}`}
-                          value={r.status}
-                          onChange={(e) => handleStatusChange(r, e.target.value as RequestStatus)}
-                        >
-                          {STATUSES.map((s) => (
-                            <option key={s} value={s}>{STATUS_LABELS[s]}</option>
-                          ))}
-                        </select>
-
-                        {section === "Ticket Progress" && (
-                          <ol className="admin-ticket-steps" aria-label="Ticket progress">
-                            {STATUSES.map((s, i) => (
-                              <li
-                                key={s}
-                                className={i <= STATUSES.indexOf(r.status) ? "reached" : ""}
-                                aria-current={s === r.status ? "step" : undefined}
-                              >
-                                {STATUS_LABELS[s]}
+                        {progressView ? (
+                          <span className={`priority priority-${r.priority.toLowerCase()}`}>{r.priority}</span>
+                        ) : r.priority}
+                      </td>
+                      <td>
+                        {section === "All Requests" ? (
+                          <span className="status-badge pending">{STATUS_LABELS.pending}</span>
+                        ) : (
+                          <select
+                            className="admin-status-select"
+                            aria-label={`Status for ${r.title}`}
+                            value={r.status}
+                            onChange={(e) => handleStatusChange(r, e.target.value as RequestStatus)}
+                          >
+                            {STATUSES.map((s) => (
+                              <option key={s} value={s}>{STATUS_LABELS[s]}</option>
+                            ))}
+                          </select>
+                        )}
+                        {progressView && (
+                          <ol className="admin-stages" aria-label="Ticket progress">
+                            {STATUSES.map(status => (
+                              <li key={status} aria-current={status === r.status ? "step" : undefined}>
+                                {STATUS_LABELS[status]}
                               </li>
                             ))}
                           </ol>
@@ -358,17 +343,30 @@ const displayedRequests =
                   ))}
                 </tbody>
               </table>
-           {!displayedRequests.length && (
-  <p className="admin-empty">No requests yet.</p>
-)}
+              {!visible.length && (
+                <p className="admin-empty" role="status">
+                  {section === "All Requests"
+                    ? "No pending requests found."
+                    : "No tickets match these filters."}
+                </p>
+              )}
             </div>
+            )}
           </section>
         )}
 
         {!loading && section === "User Management" && (
           <section className="admin-panel">
-            <h2>Users</h2>
-            <p>Users create their own accounts on the Sign up page.</p>
+            <h2><label htmlFor="admin-user-search">User</label></h2>
+            <input
+              id="admin-user-search"
+              type="search"
+              className="admin-search"
+              aria-label="Search users by name, email, role or department"
+              placeholder="Search by name, email, role or department"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
 
             <div className="admin-scroll">
               <table>
@@ -383,7 +381,7 @@ const displayedRequests =
                   </tr>
                 </thead>
                 <tbody>
-                  {users.map((u) => (
+                  {visibleUsers.map((u) => (
                     <tr key={u.user_id}>
                       <td>{u.full_name}</td>
                       <td>{u.email || "—"}</td>
@@ -393,7 +391,11 @@ const displayedRequests =
                       <td>
                         <div className="admin-actions">
                           <button onClick={() => setEditingUser({ ...u })}>Edit</button>
-                          <button className="danger" onClick={() => handleDeleteUser(u)}>
+                          <button className="danger" aria-haspopup="dialog" onClick={() => {
+                            setDeleteTarget(u);
+                            setDeleteError("");
+                            deleteDialog.current?.showModal();
+                          }}>
                             Delete
                           </button>
                         </div>
@@ -402,7 +404,11 @@ const displayedRequests =
                   ))}
                 </tbody>
               </table>
-              {!users.length && <p className="admin-empty">No users yet.</p>}
+              {!visibleUsers.length && (
+                <p className="admin-empty" role="status">
+                  {users.length ? "No matching users found." : "No users yet."}
+                </p>
+              )}
             </div>
           </section>
         )}
@@ -426,7 +432,7 @@ const displayedRequests =
                   </tr>
                   <tr>
                     <td>admin</td>
-                    <td>View all requests, change ticket status, delete requests, manage users, view the activity log.</td>
+                    <td>View all requests, change ticket status, delete requests, and manage users.</td>
                   </tr>
                 </tbody>
               </table>
@@ -434,24 +440,6 @@ const displayedRequests =
           </section>
         )}
 
-        {!loading && section === "Activity Logs" && (
-          <section className="admin-panel">
-            <h2>Ticket history</h2>
-            {history.map((h) => (
-              <div className="admin-log" key={h.history_id}>
-                <strong>
-                  #{h.ticket_id} {h.title ?? "(deleted ticket)"}:{" "}
-                  {h.old_status ? `${h.old_status} → ${h.new_status}` : h.new_status}
-                  {h.remarks ? ` · ${h.remarks}` : ""}
-                </strong>
-                <small>
-                  {h.changed_by} · {new Date(h.created_at).toLocaleString()}
-                </small>
-              </div>
-            ))}
-            {!history.length && <p>No activity yet.</p>}
-          </section>
-        )}
       </main>
 
       {detail && (
@@ -461,9 +449,27 @@ const displayedRequests =
           startInEditMode={false}
           onClose={() => setDetailId(null)}
           onDelete={handleDeleteRequest}
-          onUpdate={handleUpdateRequest}
         />
       )}
+
+      <dialog className="admin-delete-dialog" ref={deleteDialog}
+        aria-labelledby="delete-user-title" aria-describedby="delete-user-account delete-user-warning"
+        onCancel={event => { if (deleting) event.preventDefault(); }}
+        onClose={() => setDeleteTarget(null)}>
+        <h2 id="delete-user-title"><LuTrash2 aria-hidden="true" /> Delete user?</h2>
+        <div id="delete-user-account">
+          <strong>{deleteTarget?.full_name}</strong>
+          <span>{deleteTarget?.email || `User #${deleteTarget?.user_id}`}</span>
+        </div>
+        <p id="delete-user-warning">This will permanently delete the account. You can’t undo this action.</p>
+        {deleteError && <p role="alert">{deleteError}</p>}
+        <div className="admin-status-actions">
+          <button type="button" className="admin-status-cancel" disabled={deleting}
+            onClick={() => deleteDialog.current?.close()}>Cancel</button>
+          <button type="button" className="admin-delete-confirm" disabled={deleting}
+            onClick={handleDeleteUser}>{deleting ? "Deleting…" : "Delete user"}</button>
+        </div>
+      </dialog>
 
       {editingUser && (
         <div className="admin-overlay">

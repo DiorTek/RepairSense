@@ -23,6 +23,49 @@ body.no-scroll {
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
 }
 
+.detail-box.detail-with-history {
+  width: min(900px, 100%);
+  min-width: 0;
+}
+
+.detail-with-history .detail-photo img {
+  height: clamp(180px, 32vh, 340px);
+  object-fit: cover;
+}
+
+@media (min-width: 721px) {
+  .detail-with-history {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(280px, 1fr);
+    grid-template-rows: max-content max-content max-content;
+  }
+
+  .detail-with-history .detail-photo,
+  .detail-with-history .detail-foot {
+    grid-column: 1 / -1;
+  }
+
+  .detail-with-history .detail-timeline {
+    border-top: none;
+    border-left: 1px solid var(--line);
+  }
+}
+
+.detail-timeline {
+  padding: 24px;
+  border-top: 1px solid var(--line);
+  background: var(--card);
+}
+
+.detail-timeline > small {
+  color: var(--muted);
+}
+
+.detail-timeline h3 {
+  margin: 4px 0 16px;
+  font-size: 18px;
+}
+
 .detail-close {
   position: absolute;
   top: 12px;
@@ -43,7 +86,7 @@ body.no-scroll {
   color: #fff;
 }
 
-/* ---------- Photo (shown in full, never cropped) ---------- */
+/* ---------- Photo ---------- */
 .detail-photo {
   display: grid;
   place-items: center;
@@ -127,8 +170,8 @@ body.no-scroll {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-top: 22px;
-  padding-top: 16px;
+  margin: 0 24px;
+  padding: 16px 0 22px;
   border-top: 1px solid var(--line);
 }
 

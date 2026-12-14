@@ -11,7 +11,7 @@ import "./RequestCard.css";
 type RequestCardProps = {
   request: RepairRequest;
   onOpen: (id: string) => void;
-  onEdit: (id: string) => void;
+  onEdit?: (id: string) => void;
   onDelete: (id: string) => void;
 };
 
@@ -85,7 +85,7 @@ function RequestCard({
 
           <div className="card-actions">
             {/* Edit Button - Pending Requests Only */}
-            {request.status === "pending" && (
+            {onEdit && (
               <button
                 className="icon-btn"
                 type="button"

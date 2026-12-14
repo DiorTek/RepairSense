@@ -1,20 +1,19 @@
 import { useState } from "react";
 import {
   LuCalendar,
-  LuCircleCheck,
-  LuClock,
   LuHistory,
-  LuLoader,
   LuMapPin,
 } from "react-icons/lu";
 import { STATUS_LABELS, STATUSES } from "../constants/requestOptions";
 import type { RepairRequest, RequestStatus } from "../types/request";
+import ProgressSteps from "./ProgressSteps";
 import "./TicketHistory.css";
 
 type TicketHistoryProps = {
   requests: RepairRequest[];
   onOpen: (id: string) => void;
   progress?: boolean;
+  showRequester?: boolean;
 };
 
 type StatusFilter = RequestStatus | "all";
@@ -25,23 +24,17 @@ const STATUS_MESSAGES: Record<RequestStatus, string> = {
   resolved: "This request is marked resolved.",
 };
 
-const STEPS = [
-  { label: "Submitted", icon: LuCircleCheck },
-  { label: STATUS_LABELS.pending, icon: LuClock },
-  { label: STATUS_LABELS.progress, icon: LuLoader },
-  { label: STATUS_LABELS.resolved, icon: LuCircleCheck },
-];
-
 export default function TicketHistory({
   requests,
   onOpen,
   progress = false,
+  showRequester = false,
 }: TicketHistoryProps) {
   const [status, setStatus] = useState<StatusFilter>("all");
   const [order, setOrder] = useState("newest");
 
   // Filter and sort tickets
-  const statusOptions = STATUSES.filter((value) => !progress || value !== "resolved");
+  const statusOptions = STATUSES.filter((value) => value !== "resolved");
   const visible = requests
     .filter((request) => {
       const resolved = request.status === "resolved";
@@ -51,7 +44,7 @@ export default function TicketHistory({
       return matchesView && matchesStatus;
     })
     .sort((a, b) => {
-      const difference = Date.parse(b.createdAt) - Date.parse(a.createdAt);
+      const difference = Date.parse(b.resolvedAt ?? b.createdAt) - Date.parse(a.resolvedAt ?? a.createdAt);
       return order === "newest" ? difference : -difference;
     });
 
@@ -65,7 +58,7 @@ export default function TicketHistory({
         <div>
           <h2>
             <LuHistory aria-hidden="true" />
-            {" "}{progress ? "Track ticket progress" : "Request history"}
+            {" "}{progress ? "Track ticket progress" : "Resolved tickets"}
           </h2>
           <p aria-live="polite">
             {visible.length} matching request{visible.length === 1 ? "" : "s"}
@@ -73,7 +66,7 @@ export default function TicketHistory({
         </div>
 
         <div className="history-filters">
-          <label>
+          {progress && <label>
             Status
             <select
               value={status}
@@ -86,7 +79,7 @@ export default function TicketHistory({
                 </option>
               ))}
             </select>
-          </label>
+          </label>}
 
           <label>
             Sort by
@@ -103,7 +96,7 @@ export default function TicketHistory({
         <div className="empty-state">
           <h2>No matching tickets</h2>
           <p>
-            Submitted requests will appear here. Try changing your search or filters.
+            {progress ? "Try changing your search or filters." : "Only resolved tickets appear here."}
           </p>
         </div>
       ) : (
@@ -111,7 +104,7 @@ export default function TicketHistory({
           <article className="history-ticket" key={request.id}>
             <div className="history-heading">
               <div>
-                <small>Ticket #{request.id}</small>
+                <small>Ticket #{request.id}{showRequester && ` · ${request.fullName}`}</small>
                 <h3>{request.title}</h3>
               </div>
               <span className={`status-badge ${request.status}`}>
@@ -133,46 +126,17 @@ export default function TicketHistory({
               </span>
             </div>
 
-            <ProgressSteps status={request.status} />
+            {progress && <ProgressSteps request={request} showTimes={false} />}
 
             <div className="history-bottom">
               <p>{STATUS_MESSAGES[request.status]}</p>
-              <button
-                className="btn-primary"
-                type="button"
-                onClick={() => onOpen(request.id)}
-              >
-                View Details
+              <button className="btn-primary" type="button" onClick={() => onOpen(request.id)}>
+                {progress ? "View Details" : "View"}
               </button>
             </div>
           </article>
         ))
       )}
     </section>
-  );
-}
-
-function ProgressSteps({ status }: { status: RequestStatus }) {
-  // Submitted comes before the first ticket status.
-  const currentStep = STATUSES.indexOf(status) + 1;
-
-  return (
-    <ol className="history-steps" aria-label="Current request progress">
-      {STEPS.map(({ label, icon: Icon }, index) => {
-        const isCurrent = index === currentStep;
-        const isComplete = index < currentStep;
-
-        return (
-          <li
-            key={label}
-            className={isCurrent ? "current" : isComplete ? "done" : ""}
-            aria-current={isCurrent ? "step" : undefined}
-          >
-            <Icon aria-hidden="true" />
-            <span>{label}</span>
-          </li>
-        );
-      })}
-    </ol>
   );
 }

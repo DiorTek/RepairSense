@@ -162,84 +162,48 @@
   color: white;
 }
 
-/* Horizontal history layout */
-
-.history-only-view .history-ticket {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas:
-    "heading bottom"
-    "meta bottom";
-  align-items: center;
-  gap: 12px 20px;
-  padding: 20px 24px;
+.history-steps time,
+.history-steps small {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 400;
+  padding-inline: 6px;
 }
 
-.history-only-view .history-heading {
-  grid-area: heading;
+.history-steps li {
+  align-content: start;
 }
-
-.history-only-view .history-meta {
-  grid-area: meta;
-}
-
-/* Hide steps in history */
-
-.history-only-view .history-steps {
-  display: none;
-}
-
-/* Footer */
-
-.history-only-view .history-bottom {
-  grid-area: bottom;
-  flex-direction: column;
-  align-items: flex-end;
-  justify-content: center;
-}
-
-.history-only-view .history-bottom p {
-  color: var(--priority-low-text);
-  text-align: right;
-}
-
-/* Tablet */
 
 @media (max-width: 720px) {
-  .history-ticket {
-    padding: 14px;
-  }
-
-  .history-steps li {
-    font-size: 10px;
-  }
-
-  .history-filters {
-    width: 100%;
-  }
-
-  .history-filters label {
-    flex: 1;
-    min-width: 0;
-  }
+  .history-ticket { padding: 14px; }
+  .history-filters { width: 100%; }
+  .history-filters label { flex: 1; min-width: 0; }
+  .progress-view .history-steps li { font-size: 10px; }
 }
 
-/* Mobile */
+.detail-timeline .history-steps {
+  grid-template-columns: 1fr;
+  border-bottom: 0;
+  padding-bottom: 0;
+}
 
-@media (max-width: 600px) {
-  .history-only-view .history-ticket {
-    grid-template-columns: 1fr;
-    grid-template-areas:
-      "heading"
-      "meta"
-      "bottom";
-  }
+.detail-timeline .history-steps li {
+  grid-template-columns: 32px minmax(0, 1fr);
+  justify-items: start;
+  align-items: center;
+  text-align: left;
+  gap: 4px 12px;
+  padding-bottom: 26px;
+  font-size: 14px;
+}
 
-  .history-only-view .history-bottom {
-    align-items: flex-start;
-  }
+.detail-timeline .history-steps li:last-child { padding-bottom: 0; }
+.detail-timeline .history-steps svg { grid-row: span 2; }
+.detail-timeline .history-steps :is(time, small) { padding: 0; }
 
-  .history-only-view .history-bottom p {
-    text-align: left;
-  }
+.detail-timeline .history-steps li:not(:last-child)::after {
+  left: 15px;
+  top: 16px;
+  width: 2px;
+  height: 100%;
 }

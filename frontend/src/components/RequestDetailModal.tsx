@@ -14,13 +14,14 @@ import { STATUS_LABELS } from "../constants/requestOptions";
 import { getCategories } from "../services/api";
 import type { Category, NewRequestInput, RepairRequest } from "../types/request";
 import "./RequestDetailModal.css";
+import ProgressSteps from "./ProgressSteps";
 
 type RequestDetailModalProps = {
   request: RepairRequest;
   startInEditMode: boolean;
   onClose: () => void;
   onDelete: (id: string) => void;
-  onUpdate: (id: string, input: NewRequestInput) => Promise<void>;
+  onUpdate?: (id: string, input: NewRequestInput) => Promise<void>;
 };
 
 function toForm(r: RepairRequest) {
@@ -40,7 +41,7 @@ function RequestDetailModal({
   onDelete,
   onUpdate,
 }: RequestDetailModalProps) {
-  const [isEditing, setIsEditing] = useState(startInEditMode);
+  const [isEditing, setIsEditing] = useState(startInEditMode && !!onUpdate);
   const [form, setForm] = useState(() => toForm(request));
   const [categories, setCategories] = useState<Category[]>([]);
   const [newPhoto, setNewPhoto] = useState<File | null>(null);
@@ -51,8 +52,8 @@ function RequestDetailModal({
 
   // Categories for the edit dropdown
   useEffect(() => {
-    getCategories().then(setCategories).catch(() => {});
-  }, []);
+    if (isEditing) getCategories().then(setCategories).catch(() => {});
+  }, [isEditing]);
 
   // Preview of a newly chosen photo
   useEffect(() => {
@@ -128,7 +129,7 @@ function RequestDetailModal({
 
   async function handleSave(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (saving) return;
+    if (saving || !onUpdate) return;
 
     try {
       setSaving(true);
@@ -164,11 +165,12 @@ function RequestDetailModal({
   });
 
   const editPhoto = newPreview || request.photo;
+  const showTimeline = request.status === "resolved" && !isEditing;
 
   return (
     <div className="detail-overlay" onClick={onClose}>
       <section
-        className="detail-box"
+        className={showTimeline ? "detail-box detail-with-history" : "detail-box"}
         role="dialog"
         aria-modal="true"
         aria-labelledby="detail-title"
@@ -337,30 +339,38 @@ function RequestDetailModal({
 
               <h3 className="detail-section-title">Description</h3>
               <p className="detail-desc">{request.description || "No description provided."}</p>
-
-              <div className="detail-foot">
-                <span className={`status-badge ${request.status}`}>
-                  {STATUS_LABELS[request.status]}
-                </span>
-
-                <div className="detail-buttons">
-                  {request.status === "pending" && (
-                    <button type="button" className="btn-edit" onClick={handleEdit}>
-                      <LuPencil aria-hidden="true" />
-                      Edit
-                    </button>
-                  )}
-
-                  <button type="button" className="btn-danger" onClick={() => setPopup("delete")}>
-                    <LuTrash2 aria-hidden="true" />
-                    Delete
-                  </button>
-                </div>
-              </div>
             </>
           )}
         </div>
-            </section>
+        {showTimeline && (
+          <aside className="detail-timeline" aria-label="Ticket history">
+            <small>Ticket #{request.id}</small>
+            <h3>Ticket timeline</h3>
+            <ProgressSteps request={request} showTimes />
+          </aside>
+        )}
+        {!isEditing && (
+          <div className="detail-foot">
+            <span className={`status-badge ${request.status}`}>
+              {STATUS_LABELS[request.status]}
+            </span>
+
+            <div className="detail-buttons">
+              {onUpdate && (
+                <button type="button" className="btn-edit" onClick={handleEdit}>
+                  <LuPencil aria-hidden="true" />
+                  Edit
+                </button>
+              )}
+
+              <button type="button" className="btn-danger" onClick={() => setPopup("delete")}>
+                <LuTrash2 aria-hidden="true" />
+                Delete
+              </button>
+            </div>
+          </div>
+        )}
+      </section>
 
       {popup && (
         <div

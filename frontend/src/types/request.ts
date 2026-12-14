@@ -20,6 +20,9 @@ export type RepairRequest = {
   photo: string;
   status: RequestStatus;
   createdAt: string;
+  pendingAt: string | null;
+  progressAt: string | null;
+  resolvedAt: string | null;
 };
 
 export type NewRequestInput = {
@@ -51,15 +54,4 @@ export type AdminUser = {
   role: string;
   department: string;
   tickets: number;
-};
-
-export type HistoryEntry = {
-  history_id: number;
-  ticket_id: number;
-  title: string | null;
-  old_status: string | null;
-  new_status: string;
-  remarks: string | null;
-  created_at: string;
-  changed_by: string;
 };

@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { PREVIEW_TICKETS } from "../../constants/landing";
 
-function Hero() {
+function Hero({ destination }: { destination?: string }) {
   return (
     <section className="lp-hero">
       <div className="lp-container lp-hero-inner">
@@ -13,9 +13,11 @@ function Hero() {
             follow them until they’re fixed.
           </p>
           <div className="lp-hero-actions">
-            <Link to="/signup" className="lp-btn lp-btn-light">
-              Get Started
-            </Link>
+            {destination && (
+              <Link to={destination} className="lp-btn lp-btn-light">
+                {destination === "/signup" ? "Get Started" : "Go to Dashboard"}
+              </Link>
+            )}
             <a href="#how-it-works" className="lp-btn lp-btn-outline">
               See How It Works
             </a>

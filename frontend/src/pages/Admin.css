@@ -1,4 +1,83 @@
 
+.rs-admin .admin-urgent {
+  background: #fff6f6;
+}
+
+.rs-admin .admin-urgent td:first-child {
+  box-shadow: inset 4px 0 var(--priority-high-text);
+}
+
+.admin-delete-dialog {
+  margin: auto;
+  width: min(440px, 92vw);
+  padding: 24px;
+  border: 0;
+  border-radius: 16px;
+  background: white;
+  color: var(--text);
+  box-shadow: 0 16px 48px #12263f33;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.admin-delete-dialog::backdrop {
+  background: #12263f88;
+}
+
+.admin-delete-dialog h2 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 21px;
+}
+
+.admin-delete-dialog h2 svg {
+  padding: 10px;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: var(--priority-high-bg);
+  color: var(--priority-high-text);
+}
+
+#delete-user-account {
+  display: grid;
+  overflow-wrap: anywhere;
+  margin: 16px 0;
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+#delete-user-account span {
+  color: var(--muted);
+}
+
+.admin-delete-dialog [role="alert"] {
+  margin-top: 12px;
+  color: var(--priority-high-text);
+}
+
+.admin-delete-dialog .admin-status-actions {
+  margin-top: 22px;
+  flex-wrap: wrap;
+}
+
+.admin-delete-confirm {
+  background: #b91c1c;
+  color: white;
+  border: 0;
+}
+
+.admin-delete-confirm:hover {
+  background: var(--priority-high-text);
+}
+
+.admin-delete-dialog button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
 /* main admin layout */
 .rs-admin .main {
   min-width: 0;
@@ -8,14 +87,6 @@
 /* makes the sidebar stretch to the full height */
 .rs-admin .sidebar {
   align-self: stretch;
-}
-
-/* back button / link */
-.admin-back {
-  display: block;
-  margin: 24px 12px;
-  color: var(--button);
-  font-size: 14px;
 }
 
 /* notice or warning message */
@@ -61,6 +132,57 @@
   margin-bottom: 16px;
 }
 
+.admin-stage-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.admin-stage-filters button {
+  padding: 8px 14px;
+  background: white;
+  color: var(--button);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.admin-stage-filters button:hover {
+  border-color: var(--button);
+}
+
+.admin-stage-filters button[aria-pressed="true"] {
+  background: var(--button);
+  color: white;
+}
+
+.admin-stages {
+  display: flex;
+  gap: 5px;
+  list-style: none;
+  padding: 0;
+  margin: 10px 0 0;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.admin-stages li {
+  border-top: 3px solid var(--button);
+  padding-top: 4px;
+  color: var(--muted);
+}
+
+.admin-stages li[aria-current] {
+  color: var(--button);
+  font-weight: 700;
+}
+
+.admin-stages li[aria-current] ~ li {
+  border-color: var(--line);
+}
+
 /* allows tables to scroll horizontally on smaller screens */
 .admin-scroll {
   overflow-x: auto;
@@ -89,9 +211,7 @@
   border-bottom: 1px solid var(--line);
 }
 
-/* smaller text inside table cells and activity logs */
-.rs-admin td small,
-.admin-log small {
+.rs-admin td small {
   display: block;
   color: var(--muted);
   margin-top: 5px;
@@ -129,12 +249,6 @@
 .admin-empty {
   text-align: center;
   padding: 35px;
-}
-
-/* activity log entry styling */
-.admin-log {
-  padding: 14px 0;
-  border-bottom: 1px solid var(--line);
 }
 
 /* =========================================
@@ -185,88 +299,6 @@
 /* changes the cursor when hovering over sidebar navigation items */
 .rs-admin .nav-item {
   cursor: pointer;
-}
-
-/* =========================================
-   ticket progress section
-   ========================================= */
-
-/* layout for the ticket progress filter */
-.admin-progress-filter {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin: 12px 0;
-}
-
-/* dropdown styling in the ticket progress filter */
-.admin-progress-filter select {
-  padding: 8px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: white;
-}
-
-/* ticket progress steps container */
-.admin-ticket-steps {
-  display: flex;
-  gap: 6px;
-  list-style: none;
-  padding: 0;
-  margin: 8px 0 0;
-  font-size: 11px;
-}
-
-/* individual ticket progress step */
-.admin-ticket-steps li {
-  padding: 4px 6px;
-  border-top: 3px solid var(--line);
-  color: var(--muted);
-  white-space: nowrap;
-}
-
-/* highlights ticket progress steps already reached */
-.admin-ticket-steps li.reached {
-  border-color: var(--button);
-}
-
-/* highlights the current ticket progress step */
-.admin-ticket-steps li[aria-current] {
-  color: var(--button);
-  font-weight: 600;
-}
-
-/* =========================================
-   recent requests heading and view all
-   ========================================= */
-
-/* aligns the recent requests heading and view all button */
-.admin-panel-heading {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 16px;
-}
-
-/* removes default margin from the heading */
-.admin-panel-heading h2 {
-  margin: 0;
-}
-
-/* view all button styling */
-.admin-view-all {
-  background: none;
-  border: none;
-  color: var(--button);
-  font-weight: 600;
-  font-size: 14px;
-  cursor: pointer;
-}
-
-/* underlines the view all button on hover */
-.admin-view-all:hover {
-  text-decoration: underline;
 }
 
 /* this is for the centered status dropdown */

@@ -21,6 +21,9 @@ html {
 
 /* ---------- Buttons ---------- */
 .lp-btn {
+  border: 0;
+  cursor: pointer;
+  font-family: inherit;
   display: inline-flex;
   align-items: center;
   justify-content: center;

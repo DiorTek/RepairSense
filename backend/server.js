@@ -59,6 +59,8 @@ app.use("/api/requests", requestsRouter);
 app.use("/api/categories", categoriesRouter);
 app.use("/api/auth", authRouter);
 app.use("/api/admin", adminRouter);
+
+
 app.use((err, req, res, next) => {
     console.error("Server Error:", err);
     if (["EPERM", "EACCES", "ENOSPC", "EROFS", "ENOENT"].includes(err.code)) {

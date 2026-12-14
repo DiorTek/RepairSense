@@ -66,6 +66,35 @@
   gap: 4px;
 }
 
+/* back button / link */
+.dashboard-switch {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: auto;
+  padding: 10px 12px;
+  border: 1px solid var(--button);
+  border-radius: 8px;
+  background: rgb(255 255 255 / 55%);
+  color: var(--button);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 150ms, color 150ms;
+}
+
+.dashboard-switch:hover,
+.dashboard-switch:focus-visible {
+  background: var(--button);
+  color: white;
+}
+
+.dashboard-switch:focus-visible {
+  outline: 2px solid var(--button);
+  outline-offset: 3px;
+}
+
 .nav-item {
   display: flex;
   align-items: center;
@@ -136,6 +165,15 @@
 .account-panel {
   margin-top: auto;
   padding-top: 20px;
+}
+
+.nav:has(+ .dashboard-switch) {
+  margin-bottom: 20px;
+}
+
+.dashboard-switch + .account-panel {
+  margin-top: 0;
+  padding-top: 12px;
 }
 
 .account-controls {

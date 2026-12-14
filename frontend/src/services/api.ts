@@ -1,7 +1,6 @@
 import type {
   AdminUser,
   Category,
-  HistoryEntry,
   NewRequestInput,
   Priority,
   RepairRequest,
@@ -37,6 +36,9 @@ type DatabaseTicket = {
   photo: string | null;
   status: string;
   created_at: string;
+  pending_at: string | null;
+  progress_at: string | null;
+  resolved_at: string | null;
 };
 
 // database text -> frontend value
@@ -76,6 +78,9 @@ function mapTicket(t: DatabaseTicket): RepairRequest {
     status: STATUS_MAP[t.status] || "pending",
     photo: t.photo ? `${SERVER_URL}/uploads/${encodeURIComponent(t.photo)}` : "",
     createdAt: t.created_at,
+    pendingAt: t.pending_at,
+    progressAt: t.progress_at,
+    resolvedAt: t.resolved_at,
   };
 }
 
@@ -203,9 +208,4 @@ export async function updateUser(
 
 export async function deleteUser(id: number): Promise<void> {
   await api(`/admin/users/${id}`, { method: "DELETE" });
-}
-
-export async function getHistory(): Promise<HistoryEntry[]> {
-  const res = await api("/admin/history");
-  return res.json();
 }
