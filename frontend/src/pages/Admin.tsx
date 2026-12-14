@@ -258,7 +258,7 @@ const displayedRequests =
 
         {loading && <p>Loading from database...</p>}
 
-        {!loading && section === "Overview" && (
+        {!loading && (section === "Overview" || section === "All Requests") && (
           <section className="stats">
             <div className="stat"><span>Total Requests</span><strong>{requests.length}</strong></div>
             <div className="stat"><span>Pending</span><strong>{count("pending")}</strong></div>
