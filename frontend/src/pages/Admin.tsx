@@ -12,14 +12,12 @@ import {
   getHistory,
   getRequests,
   getUsers,
-  updateRequest,
   updateRequestStatus,
   updateUser,
 } from "../services/api";
 import type {
   AdminUser,
   HistoryEntry,
-  NewRequestInput,
   RepairRequest,
   RequestStatus,
 } from "../types/request";
@@ -132,11 +130,6 @@ async function confirmStatusChange() {
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not delete request.");
     }
-  }
-
-  async function handleUpdateRequest(id: string, input: NewRequestInput) {
-    const updated = await updateRequest(id, input);
-    setRequests((prev) => prev.map((x) => (x.id === id ? updated : x)));
   }
 
   async function handleSaveUser(e: React.FormEvent) {
@@ -468,7 +461,6 @@ async function confirmStatusChange() {
           startInEditMode={false}
           onClose={() => setDetailId(null)}
           onDelete={handleDeleteRequest}
-          onUpdate={handleUpdateRequest}
         />
       )}
 

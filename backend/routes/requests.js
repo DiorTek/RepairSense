@@ -160,7 +160,7 @@ router.get("/:id", requireAuth, async (req, res) => {
     }
 });
 
-// EDIT DETAILS: owner (only while Pending) or admin. Status is NOT changed here.
+// Only the requester can edit details while the ticket is pending.
 router.put("/:id", requireAuth, upload.single("photo"), async (req, res) => {
     try {
         const [existing] = await pool.query(
@@ -175,7 +175,7 @@ router.put("/:id", requireAuth, upload.single("photo"), async (req, res) => {
 
         const ticket = existing[0];
 
-        if (!isAdmin(req.user) && (ticket.user_id !== req.user.user_id || ticket.status !== "Pending")) {
+        if (ticket.user_id !== req.user.user_id || ticket.status !== "Pending") {
             removeUpload(req);
             return res.status(403).json({ error: "You can only edit your own pending requests" });
         }

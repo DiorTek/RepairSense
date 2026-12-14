@@ -21,7 +21,7 @@ type RequestDetailModalProps = {
   startInEditMode: boolean;
   onClose: () => void;
   onDelete: (id: string) => void;
-  onUpdate: (id: string, input: NewRequestInput) => Promise<void>;
+  onUpdate?: (id: string, input: NewRequestInput) => Promise<void>;
 };
 
 function toForm(r: RepairRequest) {
@@ -41,7 +41,7 @@ function RequestDetailModal({
   onDelete,
   onUpdate,
 }: RequestDetailModalProps) {
-  const [isEditing, setIsEditing] = useState(startInEditMode);
+  const [isEditing, setIsEditing] = useState(startInEditMode && !!onUpdate);
   const [form, setForm] = useState(() => toForm(request));
   const [categories, setCategories] = useState<Category[]>([]);
   const [newPhoto, setNewPhoto] = useState<File | null>(null);
@@ -52,8 +52,8 @@ function RequestDetailModal({
 
   // Categories for the edit dropdown
   useEffect(() => {
-    getCategories().then(setCategories).catch(() => {});
-  }, []);
+    if (isEditing) getCategories().then(setCategories).catch(() => {});
+  }, [isEditing]);
 
   // Preview of a newly chosen photo
   useEffect(() => {
@@ -129,7 +129,7 @@ function RequestDetailModal({
 
   async function handleSave(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (saving) return;
+    if (saving || !onUpdate) return;
 
     try {
       setSaving(true);
@@ -356,7 +356,7 @@ function RequestDetailModal({
             </span>
 
             <div className="detail-buttons">
-              {request.status === "pending" && (
+              {onUpdate && (
                 <button type="button" className="btn-edit" onClick={handleEdit}>
                   <LuPencil aria-hidden="true" />
                   Edit

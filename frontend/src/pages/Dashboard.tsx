@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
+import { AccountContext } from "../account";
 import { useNavigate } from "react-router-dom";
 import {
   LuCircleCheck,
@@ -37,6 +38,9 @@ import "./Dashboard.css";
 
 function Dashboard() {
   const navigate = useNavigate();
+  const account = useContext(AccountContext);
+  const canEdit = (request: RepairRequest) =>
+    request.status === "pending" && request.user_id === account?.user.user_id.toString();
 
   const [requests, setRequests] = useState<RepairRequest[]>([]);
   const [filter, setFilter] = useState<NavFilter>("all");
@@ -199,7 +203,7 @@ function Dashboard() {
                 key={request.id}
                 request={request}
                 onOpen={handleOpen}
-                onEdit={handleEditRequest}
+                onEdit={canEdit(request) ? handleEditRequest : undefined}
                 onDelete={(id) => setDeleteId(id)}
               />
             ))}
@@ -225,7 +229,7 @@ function Dashboard() {
           startInEditMode={openInEditMode}
           onClose={handleCloseDetails}
           onDelete={handleDelete}
-          onUpdate={handleUpdateRequest}
+          onUpdate={canEdit(selectedRequest) ? handleUpdateRequest : undefined}
         />
       )}
 
