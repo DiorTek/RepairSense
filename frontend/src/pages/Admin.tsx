@@ -41,7 +41,6 @@ export default function Admin() {
 
   const [section, setSection] = useState<Section>("All Requests");
   const [query, setQuery] = useState("");
-  const [statusFilter, setStatusFilter] = useState<RequestStatus | "all">("all");
 
   const [requests, setRequests] = useState<RepairRequest[]>([]);
   const [users, setUsers] = useState<AdminUser[]>([]);
@@ -181,10 +180,7 @@ async function confirmStatusChange() {
     : users;
 
   const visible = requests.filter((r) => {
-    const matchesStatus =
-      section === "Ticket History"
-        ? r.status === "resolved"
-        : section !== "All Requests" || statusFilter === "all" || r.status === statusFilter;
+    const matchesStatus = section !== "Ticket History" || r.status === "resolved";
 
     const text = `${r.title} ${r.fullName} ${r.location} ${r.id}`.toLowerCase();
     return matchesStatus && text.includes(query.toLowerCase());
@@ -215,7 +211,6 @@ async function confirmStatusChange() {
               onClick={() => {
                 setSection(s);
                 setQuery("");
-                setStatusFilter("all");
               }}
             >
               {s}
@@ -265,20 +260,6 @@ async function confirmStatusChange() {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
             />
-            {section === "All Requests" && (
-              <label className="admin-progress-filter">
-                Status{" "}
-                <select
-                  value={statusFilter}
-                  onChange={(e) => setStatusFilter(e.target.value as RequestStatus | "all")}
-                >
-                  <option value="all">All statuses</option>
-                  {STATUSES.map((s) => (
-                    <option key={s} value={s}>{STATUS_LABELS[s]}</option>
-                  ))}
-                </select>
-              </label>
-            )}
 
             <div className="admin-scroll">
               <table>

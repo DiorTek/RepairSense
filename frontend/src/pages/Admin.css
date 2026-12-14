@@ -179,26 +179,6 @@
   cursor: pointer;
 }
 
-/* =========================================
-   request status filter
-   ========================================= */
-
-/* layout for the status filter */
-.admin-progress-filter {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin: 12px 0;
-}
-
-/* dropdown styling in the status filter */
-.admin-progress-filter select {
-  padding: 8px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: white;
-}
-
 /* this is for the centered status dropdown */
 
 /* centers the selected status text inside the dropdown */
