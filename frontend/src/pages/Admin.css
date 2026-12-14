@@ -199,39 +199,6 @@
   background: white;
 }
 
-/* =========================================
-   recent requests heading and view all
-   ========================================= */
-
-/* aligns the recent requests heading and view all button */
-.admin-panel-heading {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 16px;
-}
-
-/* removes default margin from the heading */
-.admin-panel-heading h2 {
-  margin: 0;
-}
-
-/* view all button styling */
-.admin-view-all {
-  background: none;
-  border: none;
-  color: var(--button);
-  font-weight: 600;
-  font-size: 14px;
-  cursor: pointer;
-}
-
-/* underlines the view all button on hover */
-.admin-view-all:hover {
-  text-decoration: underline;
-}
-
 /* this is for the centered status dropdown */
 
 /* centers the selected status text inside the dropdown */

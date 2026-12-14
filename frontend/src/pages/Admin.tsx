@@ -27,7 +27,6 @@ import "../components/Sidebar.css";
 import "./Admin.css";
 
 const sections = [
-  "Overview",
   "All Requests",
   "Ticket History",
   "User Management",
@@ -40,7 +39,7 @@ const USER_ROLES = ["Student", "Faculty", "admin"];
 
 export default function Admin() {
 
-  const [section, setSection] = useState<Section>("Overview");
+  const [section, setSection] = useState<Section>("All Requests");
   const [query, setQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<RequestStatus | "all">("all");
 
@@ -170,7 +169,7 @@ async function confirmStatusChange() {
 
   const count = (s: RequestStatus) => requests.filter((r) => r.status === s).length;
 
-  const ticketView = ["Overview", "All Requests", "Ticket History"].includes(section);
+  const ticketView = ["All Requests", "Ticket History"].includes(section);
 
   const userSearch = query.trim().toLowerCase();
   const visibleUsers = userSearch
@@ -190,17 +189,6 @@ async function confirmStatusChange() {
     const text = `${r.title} ${r.fullName} ${r.location} ${r.id}`.toLowerCase();
     return matchesStatus && text.includes(query.toLowerCase());
   });
-
-const recentRequests = [...requests]
-  .sort(
-    (a, b) =>
-      new Date(b.createdAt).getTime() -
-      new Date(a.createdAt).getTime()
-  )
-  .slice(0, 5);
-
-const displayedRequests =
-  section === "Overview" ? recentRequests : visible;
 
   const detail = requests.find((r) => r.id === detailId) ?? null;
 
@@ -245,7 +233,7 @@ const displayedRequests =
       <main className="main">
         <header className="page-head">
           <div>
-            <h1>{section === "Overview" ? "Admin Dashboard" : section}</h1>
+            <h1>{section}</h1>
             <p>Manage campus maintenance requests and administrative records.</p>
           </div>
         </header>
@@ -258,7 +246,7 @@ const displayedRequests =
 
         {loading && <p>Loading from database...</p>}
 
-        {!loading && (section === "Overview" || section === "All Requests") && (
+        {!loading && section === "All Requests" && (
           <section className="stats">
             <div className="stat"><span>Total Requests</span><strong>{requests.length}</strong></div>
             <div className="stat"><span>Pending</span><strong>{count("pending")}</strong></div>
@@ -269,35 +257,14 @@ const displayedRequests =
 
         {!loading && ticketView && (
           <section className="admin-panel">
-            <div className="admin-panel-heading">
-  <h2>
-    {section === "Overview" ? "Recent Requests" : section}
-  </h2>
-
-  {section === "Overview" && (
-    <button
-      type="button"
-      className="admin-view-all"
-      onClick={() => {
-        setSection("All Requests");
-        setQuery("");
-        setStatusFilter("all");
-      }}
-    >
-      View All →
-    </button>
-  )}
-</div>
-
-{section !== "Overview" && (
-  <input
-    className="admin-search"
-    aria-label="Search requests"
-    placeholder="Search requests…"
-    value={query}
-    onChange={(e) => setQuery(e.target.value)}
-  />
-)}
+            <h2>{section}</h2>
+            <input
+              className="admin-search"
+              aria-label="Search requests"
+              placeholder="Search requests..."
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
             {section === "All Requests" && (
               <label className="admin-progress-filter">
                 Status{" "}
@@ -325,7 +292,7 @@ const displayedRequests =
                   </tr>
                 </thead>
                 <tbody>
-                    {displayedRequests.map((r) => (
+                    {visible.map((r) => (
                     <tr key={r.id}>
                       <td>
                         <strong>{r.title}</strong>
@@ -354,7 +321,7 @@ const displayedRequests =
                   ))}
                 </tbody>
               </table>
-           {!displayedRequests.length && (
+           {!visible.length && (
   <p className="admin-empty">No requests yet.</p>
 )}
             </div>
