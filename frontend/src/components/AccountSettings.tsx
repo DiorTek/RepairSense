@@ -158,7 +158,8 @@ export default function AccountSettings({ onSaved }: { onSaved?: () => void }) {
                 <input id={name} name={name} type={visible ? "text" : "password"}
                   required={name === "currentPassword" || (name === "confirm" && !!password)}
                   autoComplete={name === "currentPassword" ? "current-password" : "new-password"}
-                  placeholder={name === "newPassword" ? "Leave blank to keep your password" : undefined}
+                  placeholder={name === "currentPassword" ? "Enter current password" :
+                    name === "confirm" ? "Confirm your new password" : "Leave blank to keep your password"}
                   aria-describedby={name + "-feedback"} aria-invalid={!!message && !ok}
                   onChange={e => {
                     setError("");

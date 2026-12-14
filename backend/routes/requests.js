@@ -261,12 +261,20 @@ router.delete("/:id", requireAuth, async (req, res) => {
         await conn.beginTransaction();
         await conn.query("DELETE FROM ticket_history WHERE ticket_id = ?", [req.params.id]);
         await conn.query("DELETE FROM ticket WHERE ticket_id = ?", [req.params.id]);
-        if (ticket.photo_id) {
-            await conn.query("DELETE FROM photo WHERE photo_id = ?", [ticket.photo_id]);
+        let deletedPhoto = false;
+        if (ticket.photo_id != null) {
+            // Older tickets can share a photo. Only remove it after its last reference.
+            const [result] = await conn.query(
+                `DELETE FROM photo
+                 WHERE photo_id = ?
+                   AND NOT EXISTS (SELECT 1 FROM ticket WHERE photo_id = ?)`,
+                [ticket.photo_id, ticket.photo_id]
+            );
+            deletedPhoto = result.affectedRows === 1;
         }
         await conn.commit();
 
-        if (ticket.photo_name) {
+        if (deletedPhoto && ticket.photo_name) {
             fs.unlink(path.join(__dirname, "..", "uploads", ticket.photo_name), () => {});
         }
 
