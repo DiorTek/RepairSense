@@ -188,10 +188,10 @@
 }
 
 /* =========================================
-   ticket progress section
+   request status filter
    ========================================= */
 
-/* layout for the ticket progress filter */
+/* layout for the status filter */
 .admin-progress-filter {
   display: flex;
   align-items: center;
@@ -199,41 +199,12 @@
   margin: 12px 0;
 }
 
-/* dropdown styling in the ticket progress filter */
+/* dropdown styling in the status filter */
 .admin-progress-filter select {
   padding: 8px;
   border: 1px solid var(--line);
   border-radius: 8px;
   background: white;
-}
-
-/* ticket progress steps container */
-.admin-ticket-steps {
-  display: flex;
-  gap: 6px;
-  list-style: none;
-  padding: 0;
-  margin: 8px 0 0;
-  font-size: 11px;
-}
-
-/* individual ticket progress step */
-.admin-ticket-steps li {
-  padding: 4px 6px;
-  border-top: 3px solid var(--line);
-  color: var(--muted);
-  white-space: nowrap;
-}
-
-/* highlights ticket progress steps already reached */
-.admin-ticket-steps li.reached {
-  border-color: var(--button);
-}
-
-/* highlights the current ticket progress step */
-.admin-ticket-steps li[aria-current] {
-  color: var(--button);
-  font-weight: 600;
 }
 
 /* =========================================

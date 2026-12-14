@@ -28,7 +28,6 @@ import "./Admin.css";
 const sections = [
   "Overview",
   "All Requests",
-  "Ticket Progress",
   "Ticket History",
   "User Management",
   "Roles & Permissions",
@@ -170,7 +169,7 @@ async function confirmStatusChange() {
 
   const count = (s: RequestStatus) => requests.filter((r) => r.status === s).length;
 
-  const ticketView = ["Overview", "All Requests", "Ticket Progress", "Ticket History"].includes(section);
+  const ticketView = ["Overview", "All Requests", "Ticket History"].includes(section);
 
   const userSearch = query.trim().toLowerCase();
   const visibleUsers = userSearch
@@ -185,7 +184,7 @@ async function confirmStatusChange() {
     const matchesStatus =
       section === "Ticket History"
         ? r.status === "resolved"
-        : section !== "Ticket Progress" || statusFilter === "all" || r.status === statusFilter;
+        : section !== "All Requests" || statusFilter === "all" || r.status === statusFilter;
 
     const text = `${r.title} ${r.fullName} ${r.location} ${r.id}`.toLowerCase();
     return matchesStatus && text.includes(query.toLowerCase());
@@ -297,7 +296,7 @@ const displayedRequests =
     onChange={(e) => setQuery(e.target.value)}
   />
 )}
-            {section === "Ticket Progress" && (
+            {section === "All Requests" && (
               <label className="admin-progress-filter">
                 Status{" "}
                 <select
@@ -343,20 +342,6 @@ const displayedRequests =
                             <option key={s} value={s}>{STATUS_LABELS[s]}</option>
                           ))}
                         </select>
-
-                        {section === "Ticket Progress" && (
-                          <ol className="admin-ticket-steps" aria-label="Ticket progress">
-                            {STATUSES.map((s, i) => (
-                              <li
-                                key={s}
-                                className={i <= STATUSES.indexOf(r.status) ? "reached" : ""}
-                                aria-current={s === r.status ? "step" : undefined}
-                              >
-                                {STATUS_LABELS[s]}
-                              </li>
-                            ))}
-                          </ol>
-                        )}
                       </td>
                       <td>
                         <div className="admin-actions">
