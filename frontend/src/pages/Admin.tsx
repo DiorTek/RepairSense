@@ -172,6 +172,15 @@ async function confirmStatusChange() {
 
   const ticketView = ["Overview", "All Requests", "Ticket Progress", "Ticket History"].includes(section);
 
+  const userSearch = query.trim().toLowerCase();
+  const visibleUsers = userSearch
+    ? users.filter((user) =>
+        [user.full_name, user.email, user.role, user.department].some((field) =>
+          field?.toLowerCase().includes(userSearch)
+        )
+      )
+    : users;
+
   const visible = requests.filter((r) => {
     const matchesStatus =
       section === "Ticket History"
@@ -367,8 +376,14 @@ const displayedRequests =
 
         {!loading && section === "User Management" && (
           <section className="admin-panel">
-            <h2>Users</h2>
-            <p>Users create their own accounts on the Sign up page.</p>
+            <input
+              type="search"
+              className="admin-search"
+              aria-label="Search users by name, email, role or department"
+              placeholder="Search by name, email, role or department"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
 
             <div className="admin-scroll">
               <table>
@@ -383,7 +398,7 @@ const displayedRequests =
                   </tr>
                 </thead>
                 <tbody>
-                  {users.map((u) => (
+                  {visibleUsers.map((u) => (
                     <tr key={u.user_id}>
                       <td>{u.full_name}</td>
                       <td>{u.email || "—"}</td>
@@ -402,7 +417,11 @@ const displayedRequests =
                   ))}
                 </tbody>
               </table>
-              {!users.length && <p className="admin-empty">No users yet.</p>}
+              {!visibleUsers.length && (
+                <p className="admin-empty" role="status">
+                  {users.length ? "No matching users found." : "No users yet."}
+                </p>
+              )}
             </div>
           </section>
         )}
