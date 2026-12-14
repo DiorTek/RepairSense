@@ -7,7 +7,6 @@ import {
   LuLoader,
   LuPlus,
   LuTrash2,
-  LuLogOut
 } from "react-icons/lu";
 
 import EmptyState from "../components/EmptyState";
@@ -24,7 +23,6 @@ import {
   createRequest,
   deleteRequest,
   getRequests,
-  logoutUser,
   updateRequest,
 } from "../services/api";
 
@@ -47,8 +45,6 @@ function Dashboard() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [openInEditMode, setOpenInEditMode] = useState(false);
   const [deleteId, setDeleteId] = useState<string | null>(null);
-  const [showLogoutPopup, setShowLogoutPopup] = useState(false);
-  const [loggingOut, setLoggingOut] = useState(false);
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -156,29 +152,6 @@ function Dashboard() {
     setOpenInEditMode(false);
   }
 
-  async function handleLogout() {
-    if (loggingOut) return;
-
-    try {
-      setLoggingOut(true);
-      setError("");
-
-      await logoutUser();
-
-      setShowLogoutPopup(false);
-      navigate("/login", { replace: true });
-    } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : "Could not log out."
-      );
-      setShowLogoutPopup(false);
-    } finally {
-      setLoggingOut(false);
-    }
-  }
-
   return (
     <div className="app">
       <Sidebar activeFilter={filter} counts={counts} onFilterChange={setFilter} />
@@ -194,9 +167,6 @@ function Dashboard() {
             <button className="btn-primary" type="button" onClick={() => setIsModalOpen(true)}>
               <LuPlus aria-hidden="true" />
               New Request
-            </button>
-            <button className="btn-secondary" type="button" onClick={() => setShowLogoutPopup(true)}>
-              Log out
             </button>
           </div>
         </header>
@@ -296,50 +266,6 @@ function Dashboard() {
         </div>
            )}
 
-      {/* Log Out Confirmation Popup */}
-      {showLogoutPopup && (
-        <div className="request-popup-overlay">
-          <div
-            className="request-popup-box"
-            role="alertdialog"
-            aria-modal="true"
-            aria-labelledby="logout-title"
-            aria-describedby="logout-description"
-          >
-            <div className="popup-icon popup-logout">
-              <LuLogOut />
-            </div>
-
-            <h3 id="logout-title">Log Out?</h3>
-
-            <p id="logout-description">
-              Are you sure you want to log out of your account?
-            </p>
-
-            <div className="popup-actions">
-              <button
-                type="button"
-                className="btn-cancel"
-                onClick={() => setShowLogoutPopup(false)}
-                disabled={loggingOut}
-                autoFocus
-              >
-                Cancel
-              </button>
-
-              <button
-                type="button"
-                className="popup-btn-logout"
-                onClick={handleLogout}
-                disabled={loggingOut}
-              >
-                {loggingOut ? "Logging out..." : "Log Out"}
-              </button>
-            </div>
-
-          </div>
-        </div>
-      )}
 
     </div>
   );

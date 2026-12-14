@@ -1,6 +1,4 @@
-/* =========================================
-   TICKET HISTORY - GENERAL LAYOUT
-========================================= */
+/* Layout */
 
 .history-view {
   display: grid;
@@ -32,9 +30,7 @@
   overflow-wrap: anywhere;
 }
 
-/* =========================================
-   FILTERS
-========================================= */
+/* Filters */
 
 .history-filters {
   display: flex;
@@ -58,9 +54,7 @@
   padding: 9px 12px;
 }
 
-/* =========================================
-   TICKET CARD
-========================================= */
+/* Ticket card */
 
 .history-ticket {
   display: grid;
@@ -72,7 +66,7 @@
   box-shadow: 0 2px 10px #0000000d;
 }
 
-/* Ticket Heading */
+/* Heading */
 
 .history-heading > div {
   min-width: 0;
@@ -84,7 +78,7 @@
   margin-top: 5px;
 }
 
-/* Ticket Information */
+/* Ticket details */
 
 .history-meta {
   display: flex;
@@ -101,9 +95,7 @@
   gap: 5px;
 }
 
-/* =========================================
-   TICKET PROGRESS STEPS
-========================================= */
+/* Progress steps */
 
 .history-steps {
   display: grid;
@@ -124,7 +116,7 @@
   color: var(--muted);
 }
 
-/* Progress Icons */
+/* Step icons */
 
 .history-steps li svg {
   width: 32px;
@@ -135,7 +127,7 @@
   z-index: 1;
 }
 
-/* Progress Lines */
+/* Step connectors */
 
 .history-steps li:not(:last-child)::after {
   content: "";
@@ -151,14 +143,14 @@
   background: var(--priority-low-text);
 }
 
-/* Completed Step */
+/* Completed step */
 
 .history-steps li.done svg {
   background: var(--priority-low-bg);
   color: var(--priority-low-text);
 }
 
-/* Current Step */
+/* Current step */
 
 .history-steps li.current {
   color: var(--button);
@@ -170,11 +162,7 @@
   color: white;
 }
 
-/* =========================================
-   TICKET HISTORY - HORIZONTAL LAYOUT
-========================================= */
-
-/* Horizontal layout ONLY for Ticket History */
+/* Horizontal history layout */
 
 .history-only-view .history-ticket {
   display: grid;
@@ -195,13 +183,13 @@
   grid-area: meta;
 }
 
-/* Hide Progress Steps in Ticket History */
+/* Hide steps in history */
 
 .history-only-view .history-steps {
   display: none;
 }
 
-/* Bottom Section */
+/* Footer */
 
 .history-only-view .history-bottom {
   grid-area: bottom;
@@ -215,9 +203,7 @@
   text-align: right;
 }
 
-/* =========================================
-   RESPONSIVE DESIGN - TABLET
-========================================= */
+/* Tablet */
 
 @media (max-width: 720px) {
   .history-ticket {
@@ -238,9 +224,7 @@
   }
 }
 
-/* =========================================
-   RESPONSIVE DESIGN - MOBILE
-========================================= */
+/* Mobile */
 
 @media (max-width: 600px) {
   .history-only-view .history-ticket {

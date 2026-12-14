@@ -121,7 +121,7 @@ export default function AccountSettings({ onSaved }: { onSaved?: () => void }) {
         <div className="modal-head">
           <h2 id="logout-heading">Log out of RepairSense?</h2>
         </div>
-        <p id="logout-description">You’ll need to sign in again to access your dashboard.</p>
+        <p id="logout-description">Are you sure you want to log out of your account?</p>
         {error && <p className="error-message" role="alert">{error}</p>}
         <div className="modal-actions">
           <button type="button" className="btn-secondary" disabled={busy}

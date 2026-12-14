@@ -1,8 +1,0 @@
-{
-  "scripts": {
-    "build": "npm --prefix frontend run build"
-  },
-  "dependencies": {
-    "express-session": "^1.19.0"
-  }
-}

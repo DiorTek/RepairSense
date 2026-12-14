@@ -157,8 +157,11 @@
 }
 
 .account-controls button:hover,
-.account-trigger[aria-expanded="true"] { background: var(--chip); }
+.account-trigger[aria-expanded="true"] {
+  background: var(--chip);
+}
 
+/* Account profile */
 .account-avatar {
   display: grid;
   place-items: center;
@@ -171,10 +174,23 @@
   border-radius: 50%;
 }
 
-.account-name { flex: 1; min-width: 0; }
-.account-name strong { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.account-name small { color: var(--muted); }
+.account-name {
+  flex: 1;
+  min-width: 0;
+}
 
+.account-name strong {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.account-name small {
+  color: var(--muted);
+}
+
+/* Account menu */
 .account-options {
   background: var(--card);
   border: 1px solid var(--line);
@@ -183,13 +199,37 @@
   margin-bottom: 8px;
 }
 
-.account-options button:last-child { color: #b42318; }
-.account-dialog.modal-box { margin: auto; border: 0; color: var(--text); width: min(450px, 94vw); }
-.account-dialog::backdrop { background: rgba(20, 32, 52, 0.48); }
-#logout-description { margin-bottom: 22px; font-size: 14px; line-height: 1.5; }
+.account-options button:last-child {
+  color: #b42318;
+}
 
-.password-control { position: relative; }
-.account-password .password-control input { padding-right: 44px; }
+/* Account and logout dialogs */
+.account-dialog.modal-box {
+  margin: auto;
+  border: 0;
+  color: var(--text);
+  width: min(450px, 94vw);
+}
+
+.account-dialog::backdrop {
+  background: rgba(20, 32, 52, 0.48);
+}
+
+#logout-description {
+  margin-bottom: 22px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* Password visibility */
+.password-control {
+  position: relative;
+}
+
+.account-password .password-control input {
+  padding-right: 44px;
+}
+
 .password-control button {
   position: absolute;
   inset: 0 0 0 auto;
@@ -200,13 +240,25 @@
   color: var(--muted);
   border-radius: 8px;
 }
-.password-control button:hover { color: var(--button); }
-.account-password[data-valid="true"] { --feedback: #13723c; }
-.account-password[data-valid="false"] { --feedback: #b42318; }
+
+.password-control button:hover {
+  color: var(--button);
+}
+
+/* Password validation */
+.account-password[data-valid="true"] {
+  --feedback: #13723c;
+}
+
+.account-password[data-valid="false"] {
+  --feedback: #b42318;
+}
+
 .account-password[data-valid] input {
   border-color: var(--feedback);
   outline-color: var(--feedback);
 }
+
 .account-password small:not(:empty) {
   display: block;
   margin-top: 5px;
