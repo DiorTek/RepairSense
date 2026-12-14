@@ -1,14 +1,12 @@
 import { useState } from "react";
 import {
   LuCalendar,
-  LuCircleCheck,
-  LuClock,
   LuHistory,
-  LuLoader,
   LuMapPin,
 } from "react-icons/lu";
 import { STATUS_LABELS, STATUSES } from "../constants/requestOptions";
 import type { RepairRequest, RequestStatus } from "../types/request";
+import ProgressSteps from "./ProgressSteps";
 import "./TicketHistory.css";
 
 type TicketHistoryProps = {
@@ -26,20 +24,12 @@ const STATUS_MESSAGES: Record<RequestStatus, string> = {
   resolved: "This request is marked resolved.",
 };
 
-const STEPS = [
-  { label: "Submitted", icon: LuCircleCheck },
-  { label: STATUS_LABELS.pending, icon: LuClock },
-  { label: STATUS_LABELS.progress, icon: LuLoader },
-  { label: STATUS_LABELS.resolved, icon: LuCircleCheck },
-];
-
 export default function TicketHistory({
   requests,
   onOpen,
   progress = false,
   showRequester = false,
 }: TicketHistoryProps) {
-  const [expanded, setExpanded] = useState<string | null>(null);
   const [status, setStatus] = useState<StatusFilter>("all");
   const [order, setOrder] = useState("newest");
 
@@ -136,65 +126,17 @@ export default function TicketHistory({
               </span>
             </div>
 
-            {(progress || expanded === request.id) && (
-              <ProgressSteps request={request} showTimes={!progress} />
-            )}
+            {progress && <ProgressSteps request={request} showTimes={false} />}
 
             <div className="history-bottom">
               <p>{STATUS_MESSAGES[request.status]}</p>
-              <div className="history-actions">
-                {!progress && (
-                  <button type="button" aria-expanded={expanded === request.id}
-                    className={expanded === request.id ? "btn-secondary" : "btn-primary"}
-                    onClick={() => setExpanded(expanded === request.id ? null : request.id)}>
-                    {expanded === request.id ? "Collapse" : "View"}
-                  </button>
-                )}
-                {(progress || expanded === request.id) && (
-                  <button className="btn-primary" type="button" onClick={() => onOpen(request.id)}>
-                    View Details
-                  </button>
-                )}
-              </div>
+              <button className="btn-primary" type="button" onClick={() => onOpen(request.id)}>
+                {progress ? "View Details" : "View"}
+              </button>
             </div>
           </article>
         ))
       )}
     </section>
-  );
-}
-
-const dateTime = new Intl.DateTimeFormat("en-PH", {
-  day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit",
-});
-
-function ProgressSteps({ request, showTimes }: { request: RepairRequest; showTimes: boolean }) {
-  const { status, createdAt, pendingAt, progressAt, resolvedAt } = request;
-  const times = [createdAt, pendingAt, progressAt, resolvedAt];
-  // Submitted comes before the first ticket status.
-  const currentStep = STATUSES.indexOf(status) + 1;
-
-  return (
-    <ol className="history-steps" aria-label="Current request progress">
-      {STEPS.map(({ label, icon: Icon }, index) => {
-        const isCurrent = index === currentStep;
-        const time = times[index];
-        const isComplete = index < currentStep && (!showTimes || !!time);
-
-        return (
-          <li
-            key={label}
-            className={isCurrent ? "current" : isComplete ? "done" : ""}
-            aria-current={isCurrent ? "step" : undefined}
-          >
-            <Icon aria-hidden="true" />
-            <span>{label}</span>
-            {showTimes && (time ? (
-              <time dateTime={time}>{dateTime.format(new Date(time))}</time>
-            ) : <small>Not recorded</small>)}
-          </li>
-        );
-      })}
-    </ol>
   );
 }
