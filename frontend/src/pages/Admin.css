@@ -53,6 +53,57 @@
   margin-bottom: 16px;
 }
 
+.admin-stage-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.admin-stage-filters button {
+  padding: 8px 14px;
+  background: white;
+  color: var(--button);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.admin-stage-filters button:hover {
+  border-color: var(--button);
+}
+
+.admin-stage-filters button[aria-pressed="true"] {
+  background: var(--button);
+  color: white;
+}
+
+.admin-stages {
+  display: flex;
+  gap: 5px;
+  list-style: none;
+  padding: 0;
+  margin: 10px 0 0;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.admin-stages li {
+  border-top: 3px solid var(--button);
+  padding-top: 4px;
+  color: var(--muted);
+}
+
+.admin-stages li[aria-current] {
+  color: var(--button);
+  font-weight: 700;
+}
+
+.admin-stages li[aria-current] ~ li {
+  border-color: var(--line);
+}
+
 /* allows tables to scroll horizontally on smaller screens */
 .admin-scroll {
   overflow-x: auto;

@@ -28,6 +28,7 @@ import "./Admin.css";
 
 const sections = [
   "All Requests",
+  "Ticket Progress",
   "Ticket History",
   "User Management",
   "Roles & Permissions",
@@ -41,6 +42,7 @@ export default function Admin() {
 
   const [section, setSection] = useState<Section>("All Requests");
   const [query, setQuery] = useState("");
+  const [stage, setStage] = useState<RequestStatus | "all">("all");
 
   const [requests, setRequests] = useState<RepairRequest[]>([]);
   const [users, setUsers] = useState<AdminUser[]>([]);
@@ -168,7 +170,8 @@ async function confirmStatusChange() {
 
   const count = (s: RequestStatus) => requests.filter((r) => r.status === s).length;
 
-  const ticketView = ["All Requests", "Ticket History"].includes(section);
+  const progressView = section === "Ticket Progress";
+  const ticketView = progressView || section === "All Requests" || section === "Ticket History";
 
   const userSearch = query.trim().toLowerCase();
   const visibleUsers = userSearch
@@ -180,6 +183,7 @@ async function confirmStatusChange() {
     : users;
 
   const visible = requests.filter((r) => {
+    if (progressView && stage !== "all" && r.status !== stage) return false;
     const matchesStatus = section !== "Ticket History" || r.status === "resolved";
 
     const text = `${r.title} ${r.fullName} ${r.location} ${r.id}`.toLowerCase();
@@ -210,6 +214,7 @@ async function confirmStatusChange() {
               className={`nav-item ${section === s ? "active" : ""}`}
               onClick={() => {
                 setSection(s);
+                setStage("all");
                 setQuery("");
               }}
             >
@@ -253,6 +258,19 @@ async function confirmStatusChange() {
         {!loading && ticketView && (
           <section className="admin-panel">
             <h2>{section}</h2>
+            {progressView && (
+              <div className="admin-stage-filters" role="group" aria-label="Filter by status">
+                <button type="button" aria-pressed={stage === "all"} onClick={() => setStage("all")}>
+                  All ({requests.length})
+                </button>
+                {STATUSES.map(status => (
+                  <button key={status} type="button" aria-pressed={stage === status}
+                    onClick={() => setStage(status)}>
+                    {STATUS_LABELS[status]} ({count(status)})
+                  </button>
+                ))}
+              </div>
+            )}
             <input
               className="admin-search"
               aria-label="Search requests"
@@ -292,6 +310,15 @@ async function confirmStatusChange() {
                             <option key={s} value={s}>{STATUS_LABELS[s]}</option>
                           ))}
                         </select>
+                        {progressView && (
+                          <ol className="admin-stages" aria-label="Ticket progress">
+                            {STATUSES.map(status => (
+                              <li key={status} aria-current={status === r.status ? "step" : undefined}>
+                                {STATUS_LABELS[status]}
+                              </li>
+                            ))}
+                          </ol>
+                        )}
                       </td>
                       <td>
                         <div className="admin-actions">
@@ -302,9 +329,11 @@ async function confirmStatusChange() {
                   ))}
                 </tbody>
               </table>
-           {!visible.length && (
-  <p className="admin-empty">No requests yet.</p>
-)}
+              {!visible.length && (
+                <p className="admin-empty" role="status">
+                  {progressView ? "No tickets match these filters." : "No requests yet."}
+                </p>
+              )}
             </div>
           </section>
         )}
