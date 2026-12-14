@@ -1,6 +1,9 @@
+import { useContext } from "react";
+import { AccountContext } from "../account";
 import AccountSettings from "./AccountSettings";
 import type { IconType } from "react-icons";
 import {
+  LuArrowLeft,
   LuHistory,
   LuLayoutGrid,
   LuLoader,
@@ -31,6 +34,7 @@ type NavItem = {
 };
 
 function Sidebar({ activeFilter, counts, onFilterChange }: SidebarProps) {
+  const isAdmin = useContext(AccountContext)?.user.role.toLowerCase() === "admin";
   const items: NavItem[] = [
     { filter: "all", label: "All Requests", icon: LuLayoutGrid, count: counts.all },
     { filter: "ticket-progress", label: "Ticket Progress", icon: LuLoader, count: counts.all },
@@ -70,6 +74,12 @@ function Sidebar({ activeFilter, counts, onFilterChange }: SidebarProps) {
           );
         })}
       </nav>
+      {isAdmin && (
+        <Link className="dashboard-switch" to="/admin">
+          <LuArrowLeft size={17} aria-hidden="true" />
+          Admin dashboard
+        </Link>
+      )}
       <AccountSettings />
     </aside>
   );

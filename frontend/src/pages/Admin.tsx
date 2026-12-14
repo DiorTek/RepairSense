@@ -235,7 +235,7 @@ const displayedRequests =
           ))}
         </nav>
 
-        <Link className="admin-back" to="/dashboard">
+        <Link className="dashboard-switch" to="/dashboard">
           <LuArrowLeft size={17} aria-hidden="true" />
           User dashboard
         </Link>
