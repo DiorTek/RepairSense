@@ -361,7 +361,9 @@ const displayedRequests =
 
         {!loading && section === "User Management" && (
           <section className="admin-panel">
+            <h2><label htmlFor="admin-user-search">User</label></h2>
             <input
+              id="admin-user-search"
               type="search"
               className="admin-search"
               aria-label="Search users by name, email, role or department"
