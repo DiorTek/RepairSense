@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { LuArrowLeft } from "react-icons/lu";
+import { LuArrowLeft, LuTrash2 } from "react-icons/lu";
 import AccountSettings from "../components/AccountSettings";
 import logo from "../assets/RepairSenseLogo_RemovedBackground.png";
 import RequestDetailModal from "../components/RequestDetailModal";
@@ -51,6 +51,10 @@ export default function Admin() {
 
   const [detailId, setDetailId] = useState<string | null>(null);
   const [editingUser, setEditingUser] = useState<AdminUser | null>(null);
+  const deleteDialog = useRef<HTMLDialogElement>(null);
+  const [deleteTarget, setDeleteTarget] = useState<AdminUser | null>(null);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState("");
   
   const [pendingStatusChange, setPendingStatusChange] = useState<{
   request: RepairRequest;
@@ -152,15 +156,20 @@ async function confirmStatusChange() {
     }
   }
 
-  async function handleDeleteUser(u: AdminUser) {
-    if (!window.confirm(`Delete ${u.full_name}?`)) return;
+  async function handleDeleteUser() {
+    if (!deleteTarget || deleting) return;
+    setDeleting(true);
+    setDeleteError("");
 
     try {
       setError("");
-      await deleteUser(u.user_id);
-      setUsers((prev) => prev.filter((x) => x.user_id !== u.user_id));
+      await deleteUser(deleteTarget.user_id);
+      setUsers((prev) => prev.filter((x) => x.user_id !== deleteTarget.user_id));
+      deleteDialog.current?.close();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not delete user.");
+      setDeleteError(err instanceof Error ? err.message : "Could not delete user.");
+    } finally {
+      setDeleting(false);
     }
   }
 
@@ -389,7 +398,11 @@ async function confirmStatusChange() {
                       <td>
                         <div className="admin-actions">
                           <button onClick={() => setEditingUser({ ...u })}>Edit</button>
-                          <button className="danger" onClick={() => handleDeleteUser(u)}>
+                          <button className="danger" aria-haspopup="dialog" onClick={() => {
+                            setDeleteTarget(u);
+                            setDeleteError("");
+                            deleteDialog.current?.showModal();
+                          }}>
                             Delete
                           </button>
                         </div>
@@ -463,6 +476,25 @@ async function confirmStatusChange() {
           onDelete={handleDeleteRequest}
         />
       )}
+
+      <dialog className="admin-delete-dialog" ref={deleteDialog}
+        aria-labelledby="delete-user-title" aria-describedby="delete-user-account delete-user-warning"
+        onCancel={event => { if (deleting) event.preventDefault(); }}
+        onClose={() => setDeleteTarget(null)}>
+        <h2 id="delete-user-title"><LuTrash2 aria-hidden="true" /> Delete user?</h2>
+        <div id="delete-user-account">
+          <strong>{deleteTarget?.full_name}</strong>
+          <span>{deleteTarget?.email || `User #${deleteTarget?.user_id}`}</span>
+        </div>
+        <p id="delete-user-warning">This will permanently delete the account. You can’t undo this action.</p>
+        {deleteError && <p role="alert">{deleteError}</p>}
+        <div className="admin-status-actions">
+          <button type="button" className="admin-status-cancel" disabled={deleting}
+            onClick={() => deleteDialog.current?.close()}>Cancel</button>
+          <button type="button" className="admin-delete-confirm" disabled={deleting}
+            onClick={handleDeleteUser}>{deleting ? "Deleting…" : "Delete user"}</button>
+        </div>
+      </dialog>
 
       {editingUser && (
         <div className="admin-overlay">
