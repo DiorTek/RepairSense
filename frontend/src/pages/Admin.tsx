@@ -9,7 +9,6 @@ import { DEPARTMENTS, STATUSES, STATUS_LABELS } from "../constants/requestOption
 import {
   deleteRequest,
   deleteUser,
-  getHistory,
   getRequests,
   getUsers,
   updateRequestStatus,
@@ -17,7 +16,6 @@ import {
 } from "../services/api";
 import type {
   AdminUser,
-  HistoryEntry,
   RepairRequest,
   RequestStatus,
 } from "../types/request";
@@ -33,7 +31,6 @@ const sections = [
   "Ticket History",
   "User Management",
   "Roles & Permissions",
-  "Activity Logs",
 ] as const;
 type Section = (typeof sections)[number];
 
@@ -47,7 +44,6 @@ export default function Admin() {
 
   const [requests, setRequests] = useState<RepairRequest[]>([]);
   const [users, setUsers] = useState<AdminUser[]>([]);
-  const [history, setHistory] = useState<HistoryEntry[]>([]);
 
   const [detailId, setDetailId] = useState<string | null>(null);
   const [editingUser, setEditingUser] = useState<AdminUser | null>(null);
@@ -70,10 +66,9 @@ const [statusRemarks, setStatusRemarks] = useState("");
     try {
       setLoading(true);
       setError("");
-      const [r, u, h] = await Promise.all([getRequests(), getUsers(), getHistory()]);
+      const [r, u] = await Promise.all([getRequests(), getUsers()]);
       setRequests(r);
       setUsers(u);
-      setHistory(h);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not load data.");
     } finally {
@@ -113,7 +108,6 @@ async function confirmStatusChange() {
       prev.map((x) => (x.id === request.id ? updated : x))
     );
 
-    setHistory(await getHistory());
 
     setPendingStatusChange(null);
     setStatusRemarks("");
@@ -130,7 +124,6 @@ async function confirmStatusChange() {
       await deleteRequest(id);
       setRequests((prev) => prev.filter((x) => x.id !== id));
       setDetailId(null);
-      setHistory(await getHistory());
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not delete request.");
     }
@@ -439,7 +432,7 @@ async function confirmStatusChange() {
                   </tr>
                   <tr>
                     <td>admin</td>
-                    <td>View all requests, change ticket status, delete requests, manage users, view the activity log.</td>
+                    <td>View all requests, change ticket status, delete requests, and manage users.</td>
                   </tr>
                 </tbody>
               </table>
@@ -447,24 +440,6 @@ async function confirmStatusChange() {
           </section>
         )}
 
-        {!loading && section === "Activity Logs" && (
-          <section className="admin-panel">
-            <h2>Activity Logs</h2>
-            {history.map((h) => (
-              <div className="admin-log" key={h.history_id}>
-                <strong>
-                  #{h.ticket_id} {h.title ?? "(deleted ticket)"}:{" "}
-                  {h.old_status ? `${h.old_status} → ${h.new_status}` : h.new_status}
-                  {h.remarks ? ` · ${h.remarks}` : ""}
-                </strong>
-                <small>
-                  {h.changed_by} · {new Date(h.created_at).toLocaleString()}
-                </small>
-              </div>
-            ))}
-            {!history.length && <p>No activity yet.</p>}
-          </section>
-        )}
       </main>
 
       {detail && (

@@ -55,14 +55,3 @@ export type AdminUser = {
   department: string;
   tickets: number;
 };
-
-export type HistoryEntry = {
-  history_id: number;
-  ticket_id: number;
-  title: string | null;
-  old_status: string | null;
-  new_status: string;
-  remarks: string | null;
-  created_at: string;
-  changed_by: string;
-};

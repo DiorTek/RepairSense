@@ -211,9 +211,7 @@
   border-bottom: 1px solid var(--line);
 }
 
-/* smaller text inside table cells and activity logs */
-.rs-admin td small,
-.admin-log small {
+.rs-admin td small {
   display: block;
   color: var(--muted);
   margin-top: 5px;
@@ -251,12 +249,6 @@
 .admin-empty {
   text-align: center;
   padding: 35px;
-}
-
-/* activity log entry styling */
-.admin-log {
-  padding: 14px 0;
-  border-bottom: 1px solid var(--line);
 }
 
 /* =========================================

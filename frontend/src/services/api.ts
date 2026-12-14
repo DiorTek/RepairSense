@@ -1,7 +1,6 @@
 import type {
   AdminUser,
   Category,
-  HistoryEntry,
   NewRequestInput,
   Priority,
   RepairRequest,
@@ -209,9 +208,4 @@ export async function updateUser(
 
 export async function deleteUser(id: number): Promise<void> {
   await api(`/admin/users/${id}`, { method: "DELETE" });
-}
-
-export async function getHistory(): Promise<HistoryEntry[]> {
-  const res = await api("/admin/history");
-  return res.json();
 }
