@@ -184,10 +184,11 @@ async function confirmStatusChange() {
 
   const visible = requests.filter((r) => {
     if (progressView && stage !== "all" && r.status !== stage) return false;
-    const matchesStatus = section !== "Ticket History" || r.status === "resolved";
+    if (section === "All Requests" && r.status !== "pending") return false;
+    if (section === "Ticket History" && r.status !== "resolved") return false;
 
     const text = `${r.title} ${r.fullName} ${r.location} ${r.id}`.toLowerCase();
-    return matchesStatus && text.includes(query.toLowerCase());
+    return text.includes(query.toLowerCase());
   });
 
   const detail = requests.find((r) => r.id === detailId) ?? null;
@@ -300,16 +301,20 @@ async function confirmStatusChange() {
                       <td>{r.fullName}</td>
                       <td>{r.priority}</td>
                       <td>
-                        <select
-                          className="admin-status-select"
-                          aria-label={`Status for ${r.title}`}
-                          value={r.status}
-                          onChange={(e) => handleStatusChange(r, e.target.value as RequestStatus)}
-                        >
-                          {STATUSES.map((s) => (
-                            <option key={s} value={s}>{STATUS_LABELS[s]}</option>
-                          ))}
-                        </select>
+                        {section === "All Requests" ? (
+                          <span className="status-badge pending">{STATUS_LABELS.pending}</span>
+                        ) : (
+                          <select
+                            className="admin-status-select"
+                            aria-label={`Status for ${r.title}`}
+                            value={r.status}
+                            onChange={(e) => handleStatusChange(r, e.target.value as RequestStatus)}
+                          >
+                            {STATUSES.map((s) => (
+                              <option key={s} value={s}>{STATUS_LABELS[s]}</option>
+                            ))}
+                          </select>
+                        )}
                         {progressView && (
                           <ol className="admin-stages" aria-label="Ticket progress">
                             {STATUSES.map(status => (
@@ -331,7 +336,9 @@ async function confirmStatusChange() {
               </table>
               {!visible.length && (
                 <p className="admin-empty" role="status">
-                  {progressView ? "No tickets match these filters." : "No requests yet."}
+                  {section === "All Requests"
+                    ? "No pending requests found."
+                    : progressView ? "No tickets match these filters." : "No requests yet."}
                 </p>
               )}
             </div>
