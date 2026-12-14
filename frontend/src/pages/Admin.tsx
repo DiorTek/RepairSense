@@ -444,7 +444,7 @@ const displayedRequests =
 
         {!loading && section === "Activity Logs" && (
           <section className="admin-panel">
-            <h2>Ticket history</h2>
+            <h2>Activity Logs</h2>
             {history.map((h) => (
               <div className="admin-log" key={h.history_id}>
                 <strong>
