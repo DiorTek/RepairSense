@@ -1,4 +1,12 @@
 
+.rs-admin .admin-urgent {
+  background: #fff6f6;
+}
+
+.rs-admin .admin-urgent td:first-child {
+  box-shadow: inset 4px 0 var(--priority-high-text);
+}
+
 /* main admin layout */
 .rs-admin .main {
   min-width: 0;

@@ -27,6 +27,8 @@ import "./Dashboard.css";
 import "../components/Sidebar.css";
 import "./Admin.css";
 
+const priorityRank = { High: 0, Medium: 1, Low: 2 };
+
 const sections = [
   "All Requests",
   "Ticket Progress",
@@ -183,7 +185,11 @@ async function confirmStatusChange() {
       )
     : users;
 
-  const sectionRequests = progressView ? requests.filter(r => r.status !== "resolved") : requests;
+  const sectionRequests = progressView
+    ? requests
+        .filter(r => r.status !== "resolved")
+        .sort((a, b) => priorityRank[a.priority] - priorityRank[b.priority])
+    : requests;
   const visible = sectionRequests.filter((r) => {
     if (progressView && stage !== "all" && r.status !== stage) return false;
     if (section === "All Requests" && r.status !== "pending") return false;
@@ -296,14 +302,18 @@ async function confirmStatusChange() {
                   </tr>
                 </thead>
                 <tbody>
-                    {visible.map((r) => (
-                    <tr key={r.id}>
+                  {visible.map((r) => (
+                    <tr key={r.id} className={progressView && r.priority === "High" ? "admin-urgent" : undefined}>
                       <td>
                         <strong>{r.title}</strong>
                         <small>#{r.id} · {r.location}</small>
                       </td>
                       <td>{r.fullName}</td>
-                      <td>{r.priority}</td>
+                      <td>
+                        {progressView ? (
+                          <span className={`priority priority-${r.priority.toLowerCase()}`}>{r.priority}</span>
+                        ) : r.priority}
+                      </td>
                       <td>
                         {section === "All Requests" ? (
                           <span className="status-badge pending">{STATUS_LABELS.pending}</span>
