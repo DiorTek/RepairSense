@@ -15,6 +15,7 @@ type TicketHistoryProps = {
   requests: RepairRequest[];
   onOpen: (id: string) => void;
   progress?: boolean;
+  showRequester?: boolean;
 };
 
 type StatusFilter = RequestStatus | "all";
@@ -36,12 +37,14 @@ export default function TicketHistory({
   requests,
   onOpen,
   progress = false,
+  showRequester = false,
 }: TicketHistoryProps) {
+  const [expanded, setExpanded] = useState<string | null>(null);
   const [status, setStatus] = useState<StatusFilter>("all");
   const [order, setOrder] = useState("newest");
 
   // Filter and sort tickets
-  const statusOptions = STATUSES.filter((value) => !progress || value !== "resolved");
+  const statusOptions = STATUSES.filter((value) => value !== "resolved");
   const visible = requests
     .filter((request) => {
       const resolved = request.status === "resolved";
@@ -51,7 +54,7 @@ export default function TicketHistory({
       return matchesView && matchesStatus;
     })
     .sort((a, b) => {
-      const difference = Date.parse(b.createdAt) - Date.parse(a.createdAt);
+      const difference = Date.parse(b.resolvedAt ?? b.createdAt) - Date.parse(a.resolvedAt ?? a.createdAt);
       return order === "newest" ? difference : -difference;
     });
 
@@ -65,7 +68,7 @@ export default function TicketHistory({
         <div>
           <h2>
             <LuHistory aria-hidden="true" />
-            {" "}{progress ? "Track ticket progress" : "Request history"}
+            {" "}{progress ? "Track ticket progress" : "Resolved tickets"}
           </h2>
           <p aria-live="polite">
             {visible.length} matching request{visible.length === 1 ? "" : "s"}
@@ -73,7 +76,7 @@ export default function TicketHistory({
         </div>
 
         <div className="history-filters">
-          <label>
+          {progress && <label>
             Status
             <select
               value={status}
@@ -86,7 +89,7 @@ export default function TicketHistory({
                 </option>
               ))}
             </select>
-          </label>
+          </label>}
 
           <label>
             Sort by
@@ -103,7 +106,7 @@ export default function TicketHistory({
         <div className="empty-state">
           <h2>No matching tickets</h2>
           <p>
-            Submitted requests will appear here. Try changing your search or filters.
+            {progress ? "Try changing your search or filters." : "Only resolved tickets appear here."}
           </p>
         </div>
       ) : (
@@ -111,7 +114,7 @@ export default function TicketHistory({
           <article className="history-ticket" key={request.id}>
             <div className="history-heading">
               <div>
-                <small>Ticket #{request.id}</small>
+                <small>Ticket #{request.id}{showRequester && ` · ${request.fullName}`}</small>
                 <h3>{request.title}</h3>
               </div>
               <span className={`status-badge ${request.status}`}>
@@ -133,17 +136,26 @@ export default function TicketHistory({
               </span>
             </div>
 
-            <ProgressSteps status={request.status} />
+            {(progress || expanded === request.id) && (
+              <ProgressSteps request={request} showTimes={!progress} />
+            )}
 
             <div className="history-bottom">
               <p>{STATUS_MESSAGES[request.status]}</p>
-              <button
-                className="btn-primary"
-                type="button"
-                onClick={() => onOpen(request.id)}
-              >
-                View Details
-              </button>
+              <div className="history-actions">
+                {!progress && (
+                  <button type="button" aria-expanded={expanded === request.id}
+                    className={expanded === request.id ? "btn-secondary" : "btn-primary"}
+                    onClick={() => setExpanded(expanded === request.id ? null : request.id)}>
+                    {expanded === request.id ? "Collapse" : "View"}
+                  </button>
+                )}
+                {(progress || expanded === request.id) && (
+                  <button className="btn-primary" type="button" onClick={() => onOpen(request.id)}>
+                    View Details
+                  </button>
+                )}
+              </div>
             </div>
           </article>
         ))
@@ -152,7 +164,13 @@ export default function TicketHistory({
   );
 }
 
-function ProgressSteps({ status }: { status: RequestStatus }) {
+const dateTime = new Intl.DateTimeFormat("en-PH", {
+  day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit",
+});
+
+function ProgressSteps({ request, showTimes }: { request: RepairRequest; showTimes: boolean }) {
+  const { status, createdAt, pendingAt, progressAt, resolvedAt } = request;
+  const times = [createdAt, pendingAt, progressAt, resolvedAt];
   // Submitted comes before the first ticket status.
   const currentStep = STATUSES.indexOf(status) + 1;
 
@@ -160,7 +178,8 @@ function ProgressSteps({ status }: { status: RequestStatus }) {
     <ol className="history-steps" aria-label="Current request progress">
       {STEPS.map(({ label, icon: Icon }, index) => {
         const isCurrent = index === currentStep;
-        const isComplete = index < currentStep;
+        const time = times[index];
+        const isComplete = index < currentStep && (!showTimes || !!time);
 
         return (
           <li
@@ -170,6 +189,9 @@ function ProgressSteps({ status }: { status: RequestStatus }) {
           >
             <Icon aria-hidden="true" />
             <span>{label}</span>
+            {showTimes && (time ? (
+              <time dateTime={time}>{dateTime.format(new Date(time))}</time>
+            ) : <small>Not recorded</small>)}
           </li>
         );
       })}

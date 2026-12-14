@@ -20,6 +20,9 @@ export type RepairRequest = {
   photo: string;
   status: RequestStatus;
   createdAt: string;
+  pendingAt: string | null;
+  progressAt: string | null;
+  resolvedAt: string | null;
 };
 
 export type NewRequestInput = {

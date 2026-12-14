@@ -4,6 +4,7 @@ import { LuArrowLeft } from "react-icons/lu";
 import AccountSettings from "../components/AccountSettings";
 import logo from "../assets/RepairSenseLogo_RemovedBackground.png";
 import RequestDetailModal from "../components/RequestDetailModal";
+import TicketHistory from "../components/TicketHistory";
 import { DEPARTMENTS, STATUSES, STATUS_LABELS } from "../constants/requestOptions";
 import {
   deleteRequest,
@@ -185,7 +186,6 @@ async function confirmStatusChange() {
   const visible = requests.filter((r) => {
     if (progressView && stage !== "all" && r.status !== stage) return false;
     if (section === "All Requests" && r.status !== "pending") return false;
-    if (section === "Ticket History" && r.status !== "resolved") return false;
 
     const text = `${r.title} ${r.fullName} ${r.location} ${r.id}`.toLowerCase();
     return text.includes(query.toLowerCase());
@@ -258,7 +258,7 @@ async function confirmStatusChange() {
 
         {!loading && ticketView && (
           <section className="admin-panel">
-            <h2>{section}</h2>
+            {section !== "Ticket History" && <h2>{section}</h2>}
             {progressView && (
               <div className="admin-stage-filters" role="group" aria-label="Filter by status">
                 <button type="button" aria-pressed={stage === "all"} onClick={() => setStage("all")}>
@@ -280,6 +280,9 @@ async function confirmStatusChange() {
               onChange={(e) => setQuery(e.target.value)}
             />
 
+            {section === "Ticket History" ? (
+              <TicketHistory requests={visible} onOpen={setDetailId} showRequester />
+            ) : (
             <div className="admin-scroll">
               <table>
                 <thead>
@@ -338,10 +341,11 @@ async function confirmStatusChange() {
                 <p className="admin-empty" role="status">
                   {section === "All Requests"
                     ? "No pending requests found."
-                    : progressView ? "No tickets match these filters." : "No requests yet."}
+                    : "No tickets match these filters."}
                 </p>
               )}
             </div>
+            )}
           </section>
         )}
 

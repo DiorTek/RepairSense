@@ -25,11 +25,22 @@ const SELECT_REQUEST = `
         u.department,
         c.category_name AS category,
         p.photo_name AS photo,
-        t.created_at
+        t.created_at,
+        times.pending_at,
+        times.progress_at,
+        times.resolved_at
     FROM ticket AS t
     JOIN category AS c ON c.category_id = t.category_id
     JOIN user AS u ON u.user_id = t.user_id
     LEFT JOIN photo AS p ON p.photo_id = t.photo_id
+    LEFT JOIN (
+        SELECT ticket_id,
+            MIN(CASE WHEN new_status = 'Pending' THEN created_at END) AS pending_at,
+            MIN(CASE WHEN new_status = 'In Progress' THEN created_at END) AS progress_at,
+            MAX(CASE WHEN new_status = 'Resolved' THEN created_at END) AS resolved_at
+        FROM ticket_history
+        GROUP BY ticket_id
+    ) AS times ON times.ticket_id = t.ticket_id
 `;
 
 function isAdmin(user) {
