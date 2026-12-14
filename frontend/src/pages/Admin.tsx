@@ -183,7 +183,8 @@ async function confirmStatusChange() {
       )
     : users;
 
-  const visible = requests.filter((r) => {
+  const sectionRequests = progressView ? requests.filter(r => r.status !== "resolved") : requests;
+  const visible = sectionRequests.filter((r) => {
     if (progressView && stage !== "all" && r.status !== stage) return false;
     if (section === "All Requests" && r.status !== "pending") return false;
 
@@ -262,9 +263,9 @@ async function confirmStatusChange() {
             {progressView && (
               <div className="admin-stage-filters" role="group" aria-label="Filter by status">
                 <button type="button" aria-pressed={stage === "all"} onClick={() => setStage("all")}>
-                  All ({requests.length})
+                  All ({sectionRequests.length})
                 </button>
-                {STATUSES.map(status => (
+                {STATUSES.filter(status => status !== "resolved").map(status => (
                   <button key={status} type="button" aria-pressed={stage === status}
                     onClick={() => setStage(status)}>
                     {STATUS_LABELS[status]} ({count(status)})
