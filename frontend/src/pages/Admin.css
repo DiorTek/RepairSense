@@ -12,10 +12,31 @@
 
 /* back button / link */
 .admin-back {
-  display: block;
-  margin: 24px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 24px 0;
+  padding: 10px 12px;
+  border: 1px solid var(--button);
+  border-radius: 8px;
+  background: rgb(255 255 255 / 55%);
   color: var(--button);
   font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 150ms, color 150ms;
+}
+
+.admin-back:hover,
+.admin-back:focus-visible {
+  background: var(--button);
+  color: white;
+}
+
+.admin-back:focus-visible {
+  outline: 2px solid var(--button);
+  outline-offset: 3px;
 }
 
 /* notice or warning message */

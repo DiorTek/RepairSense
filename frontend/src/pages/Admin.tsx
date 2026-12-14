@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { LuArrowLeft } from "react-icons/lu";
 import AccountSettings from "../components/AccountSettings";
 import logo from "../assets/RepairSenseLogo_RemovedBackground.png";
 import RequestDetailModal from "../components/RequestDetailModal";
@@ -235,7 +236,8 @@ const displayedRequests =
         </nav>
 
         <Link className="admin-back" to="/dashboard">
-          ← User dashboard
+          <LuArrowLeft size={17} aria-hidden="true" />
+          User dashboard
         </Link>
         <AccountSettings onSaved={loadAll} />
       </aside>
